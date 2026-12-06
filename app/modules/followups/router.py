@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.models import FollowUp, InstituteMembership, Lead, User
+from app.models import FollowUp, InstituteMembership, Lead, Notification, User
 from app.modules.institutes.dependencies import get_current_membership
 from app.modules.followups.schemas import FollowUpCreate, FollowUpUpdate, FollowUpResponse
 
@@ -32,6 +32,12 @@ def create_followup(data: FollowUpCreate, membership: InstituteMembership = Depe
     _ensure_member(db, membership.institute_id, data.assigned_to_id)
     followup = FollowUp(institute_id=membership.institute_id, **data.model_dump())
     db.add(followup)
+    db.add(Notification(
+        institute_id=membership.institute_id,
+        user_id=data.assigned_to_id,
+        title="New follow-up assigned",
+        body=f"{data.title} — due {data.due_at.isoformat()}",
+    ))
     db.commit()
     db.refresh(followup)
     return followup
