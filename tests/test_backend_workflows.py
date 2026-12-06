@@ -103,12 +103,28 @@ def test_lead_and_course_are_scoped_to_workspace(client):
     assert lead_response.json()["institute_id"] == owner_institute
 
 
-def test_staff_cannot_create_courses(client):
-    owner_headers, _ = register(client, "owner3@example.com")
-    # The account owner is the only member in this isolated test.
+def test_staff_cannot_manage_courses(client):
+    owner_headers, institute_id = register(client, "owner3@example.com")
+    staff_headers, _ = register(client, "staff3@example.com")
+
+    add_member = client.post(
+        "/api/v1/institutes/current/members",
+        headers=owner_headers,
+        json={"email": "staff3@example.com", "role": "staff"},
+    )
+    assert add_member.status_code == 201
+
+    staff_headers["X-Institute-ID"] = institute_id
     response = client.post(
         "/api/v1/courses",
-        headers=owner_headers,
+        headers=staff_headers,
         json={"name": "Science"},
     )
-    assert response.status_code == 201
+    assert response.status_code == 403
+
+    lead_response = client.post(
+        "/api/v1/leads",
+        headers=staff_headers,
+        json={"full_name": "Student Staff"},
+    )
+    assert lead_response.status_code == 201
