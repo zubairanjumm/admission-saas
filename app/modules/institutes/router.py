@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from uuid import UUID\n\nfrom fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
