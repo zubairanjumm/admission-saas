@@ -3,8 +3,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.db.base import Base
-from app import models as _models
+from app import models
 
 config = context.config
 config.set_main_option(
@@ -12,7 +11,7 @@ config.set_main_option(
     settings.DATABASE_URL.replace("%", "%%"),
 )
 
-target_metadata = Base.metadata
+target_metadata = models.Institute.metadata
 
 
 def run_migrations_offline():
