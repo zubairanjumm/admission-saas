@@ -148,6 +148,8 @@ def add_institute_member(
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if user is None or not user.is_active:
         raise HTTPException(404, "Active user account not found")
+    if data.role == "admin" and membership.role != "owner":
+        raise HTTPException(403, "Only the owner can appoint an admin")
     existing = db.scalar(select(InstituteMembership).where(
         InstituteMembership.user_id == user.id,
         InstituteMembership.institute_id == membership.institute_id,
@@ -183,6 +185,8 @@ def update_institute_member_role(
         raise HTTPException(404, "Member not found")
     if target.role == "owner":
         raise HTTPException(409, "The workspace owner role cannot be changed here")
+    if target.role == "admin" and membership.role != "owner":
+        raise HTTPException(403, "Only the owner can manage an admin")
     if data.role == "admin" and membership.role != "owner":
         raise HTTPException(403, "Only the owner can appoint an admin")
     target.role = data.role
