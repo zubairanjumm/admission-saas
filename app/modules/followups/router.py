@@ -48,8 +48,16 @@ def update_followup(followup_id: UUID, data: FollowUpUpdate, membership: Institu
     if followup is None:
         raise HTTPException(404, "Follow-up not found")
     values = data.model_dump(exclude_unset=True)
-    if values.get("assigned_to_id"):
+    if "assigned_to_id" in values:
+        if values["assigned_to_id"] is None:
+            raise HTTPException(422, "assigned_to_id cannot be null")
         _ensure_member(db, membership.institute_id, values["assigned_to_id"])
+    if "title" in values and values["title"] is None:
+        raise HTTPException(422, "title cannot be null")
+    if "due_at" in values and values["due_at"] is None:
+        raise HTTPException(422, "due_at cannot be null")
+    if "is_completed" in values and values["is_completed"] is None:
+        raise HTTPException(422, "is_completed cannot be null")
     previous_assignee = followup.assigned_to_id
     for key, value in values.items():
         setattr(followup, key, value)
