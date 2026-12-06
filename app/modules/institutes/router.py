@@ -9,7 +9,7 @@ from app.modules.institutes.dependencies import (
     get_current_membership,
     require_roles,
 )
-from app.modules.institutes.schemas import (
+from app.modules.institutes.schemas import (\n    InstituteMemberAddRequest,\n    InstituteMemberRoleUpdate,
     InstituteDetailResponse,
     InstituteUpdateRequest,
     InstituteWorkspaceResponse,
@@ -133,3 +133,79 @@ def list_current_institute_members(
         )
         for user_id, full_name, email, role, created_at in rows
     ]
+
+
+@router.post("/current/members", response_model=InstituteMemberResponse, status_code=status.HTTP_201_CREATED)
+def add_institute_member(
+    data: InstituteMemberAddRequest,
+    membership: InstituteMembership = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+):
+    user = db.scalar(select(User).where(User.email == data.email.lower()))
+    if user is None or not user.is_active:
+        raise HTTPException(404, "Active user account not found")
+    existing = db.scalar(select(InstituteMembership).where(
+        InstituteMembership.user_id == user.id,
+        InstituteMembership.institute_id == membership.institute_id,
+    ))
+    if existing:
+        raise HTTPException(409, "User is already a member")
+    new_membership = InstituteMembership(
+        user_id=user.id,
+        institute_id=membership.institute_id,
+        role=data.role,
+    )
+    db.add(new_membership)
+    db.commit()
+    db.refresh(new_membership)
+    return InstituteMemberResponse(
+        user_id=user.id, full_name=user.full_name, email=user.email,
+        role=new_membership.role, joined_at=new_membership.created_at,
+    )
+
+
+@router.patch("/current/members/{user_id}", response_model=InstituteMemberResponse)
+def update_institute_member_role(
+    user_id: UUID,
+    data: InstituteMemberRoleUpdate,
+    membership: InstituteMembership = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+):
+    target = db.scalar(select(InstituteMembership).where(
+        InstituteMembership.user_id == user_id,
+        InstituteMembership.institute_id == membership.institute_id,
+    ))
+    if target is None:
+        raise HTTPException(404, "Member not found")
+    if target.role == "owner":
+        raise HTTPException(409, "The workspace owner role cannot be changed here")
+    if data.role == "admin" and membership.role != "owner":
+        raise HTTPException(403, "Only the owner can appoint an admin")
+    target.role = data.role
+    db.commit()
+    user = db.get(User, user_id)
+    db.refresh(target)
+    return InstituteMemberResponse(
+        user_id=user.id, full_name=user.full_name, email=user.email,
+        role=target.role, joined_at=target.created_at,
+    )
+
+
+@router.delete("/current/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_institute_member(
+    user_id: UUID,
+    membership: InstituteMembership = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+):
+    target = db.scalar(select(InstituteMembership).where(
+        InstituteMembership.user_id == user_id,
+        InstituteMembership.institute_id == membership.institute_id,
+    ))
+    if target is None:
+        raise HTTPException(404, "Member not found")
+    if target.role == "owner":
+        raise HTTPException(409, "The workspace owner cannot be removed")
+    if target.role == "admin" and membership.role != "owner":
+        raise HTTPException(403, "Only the owner can remove an admin")
+    db.delete(target)
+    db.commit()
