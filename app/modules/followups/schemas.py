@@ -1,6 +1,6 @@
 from datetime import datetime
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 class FollowUpCreate(BaseModel):
     lead_id: UUID
     assigned_to_id: UUID
