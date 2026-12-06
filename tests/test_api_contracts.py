@@ -3,7 +3,7 @@ from app.modules.leads.schemas import LEAD_STATUSES
 
 
 def test_health_endpoint_is_registered():
-    paths = {route.path for route in app.routes}
+    paths = set(app.openapi()["paths"])
     assert "/" in paths
     assert "/health" in paths
 
