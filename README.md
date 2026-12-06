@@ -39,7 +39,7 @@ All institute-scoped requests require a valid bearer token and an `X-Institute-I
 
 - `GET /api/v1/institutes` — list workspaces the authenticated user belongs to.
 - `GET /api/v1/institutes/current` — read the selected workspace.
-- `PATCH /api/v1/institutes/current` — rename the selected workspace (owner/admin).
+- `PATCH /api/v1/institutes/current` — rename the selected workspace (owner/admin).\n- `GET /api/v1/institutes/current/members` — list members of the selected workspace.
 
 The backend verifies that the authenticated user is a member of the requested institute. Never rely on frontend filtering for tenant isolation.
 
