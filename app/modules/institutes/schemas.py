@@ -28,3 +28,11 @@ class InstituteMemberResponse(BaseModel):
     email: str
     role: InstituteRole
     joined_at: datetime
+
+class InstituteMemberAddRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=320)
+    role: Literal["admin", "staff"] = "staff"
+
+
+class InstituteMemberRoleUpdate(BaseModel):
+    role: Literal["admin", "staff"]
