@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models import FollowUp, InstituteMembership, Lead
@@ -33,5 +33,5 @@ def lead_sources(membership: InstituteMembership = Depends(get_current_membershi
 @router.get("/course-demand")
 def course_demand(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     from app.models import Course
-    rows = db.execute(select(Course.name, func.count(Lead.id)).join(Lead, Lead.course_id == Course.id, isouter=True).where(Course.institute_id == membership.institute_id).group_by(Course.id, Course.name).order_by(func.count(Lead.id).desc())).all()
+    rows = db.execute(select(Course.name, func.count(Lead.id)).join(Lead, and_(Lead.course_id == Course.id, Lead.institute_id == membership.institute_id), isouter=True).where(Course.institute_id == membership.institute_id).group_by(Course.id, Course.name).order_by(func.count(Lead.id).desc())).all()
     return [{"course": name, "inquiries": count} for name, count in rows]
