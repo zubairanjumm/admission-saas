@@ -36,7 +36,11 @@ def update_course(course_id: UUID, data: CourseUpdate, membership: InstituteMemb
     course = db.scalar(select(Course).where(Course.id == course_id, Course.institute_id == membership.institute_id))
     if course is None:
         raise HTTPException(404, "Course not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    values = data.model_dump(exclude_unset=True)
+    for required_field in ("name", "fee_currency", "is_active"):
+        if required_field in values and values[required_field] is None:
+            raise HTTPException(422, f"{required_field} cannot be null")
+    for key, value in values.items():
         setattr(course, key, value)
     db.commit()
     db.refresh(course)
