@@ -6,7 +6,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "Admission Management API"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
-
+    SECRET_KEY: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     DATABASE_URL: str
 
     model_config = SettingsConfigDict(
