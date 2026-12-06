@@ -5,7 +5,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, st
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.models import Course, InstituteMembership, Lead, User
+from app.models import Course, InstituteMembership, Lead, Notification, User
 from app.modules.institutes.dependencies import get_current_membership
 from app.modules.leads.schemas import LEAD_STATUSES, LeadCreate, LeadUpdate, LeadResponse
 
@@ -39,6 +39,13 @@ def create_lead(data: LeadCreate, membership: InstituteMembership = Depends(get_
         values["email"] = values["email"].lower()
     lead = Lead(institute_id=membership.institute_id, **values)
     db.add(lead)
+    if lead.assigned_to_id:
+        db.add(Notification(
+            institute_id=membership.institute_id,
+            user_id=lead.assigned_to_id,
+            title="New admission lead assigned",
+            body=f"New inquiry from {lead.full_name}.",
+        ))
     db.commit()
     db.refresh(lead)
     return lead
@@ -61,8 +68,16 @@ def update_lead(lead_id: UUID, data: LeadUpdate, membership: InstituteMembership
     _validate_related(db, membership.institute_id, values.get("course_id", lead.course_id), values.get("assigned_to_id", lead.assigned_to_id))
     if values.get("email"):
         values["email"] = values["email"].lower()
+    previous_assignee = lead.assigned_to_id
     for key, value in values.items():
         setattr(lead, key, value)
+    if lead.assigned_to_id and lead.assigned_to_id != previous_assignee:
+        db.add(Notification(
+            institute_id=membership.institute_id,
+            user_id=lead.assigned_to_id,
+            title="Admission lead assigned to you",
+            body=f"You are now responsible for {lead.full_name}.",
+        ))
     db.commit()
     db.refresh(lead)
     return lead
