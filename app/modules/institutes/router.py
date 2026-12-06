@@ -13,6 +13,7 @@ from app.modules.institutes.schemas import (
     InstituteDetailResponse,
     InstituteUpdateRequest,
     InstituteWorkspaceResponse,
+    InstituteMemberResponse,
 )
 
 router = APIRouter()
@@ -94,3 +95,41 @@ def update_current_institute(
         role=membership.role,
         created_at=institute.created_at,
     )
+
+
+@router.get(
+    "/current/members",
+    response_model=list[InstituteMemberResponse],
+)
+def list_current_institute_members(
+    membership: InstituteMembership = Depends(get_current_membership),
+    db: Session = Depends(get_db),
+):
+    rows = db.execute(
+        select(
+            User.id,
+            User.full_name,
+            User.email,
+            InstituteMembership.role,
+            InstituteMembership.created_at,
+        )
+        .join(
+            InstituteMembership,
+            InstituteMembership.user_id == User.id,
+        )
+        .where(
+            InstituteMembership.institute_id == membership.institute_id
+        )
+        .order_by(User.full_name)
+    ).all()
+
+    return [
+        InstituteMemberResponse(
+            user_id=user_id,
+            full_name=full_name,
+            email=email,
+            role=role,
+            joined_at=created_at,
+        )
+        for user_id, full_name, email, role, created_at in rows
+    ]
