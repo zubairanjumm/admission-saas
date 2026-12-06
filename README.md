@@ -1,51 +1,126 @@
 # Admission SaaS
 
-A multi-tenant admission lead management platform for small educational academies worldwide.
+A global, multi-tenant admission lead management platform for small educational academies and independent course providers. The product focuses on the inquiry-to-enrollment workflow; it is not a generic CRM or a full school-management system.
 
-## Backend
+## Technology
 
 - Python 3.13+
-- FastAPI
-- PostgreSQL
-- SQLAlchemy 2
-- Alembic
-- uv
+- FastAPI and Pydantic
+- PostgreSQL and SQLAlchemy 2
+- Alembic migrations
+- uv for dependency and environment management
+- PyJWT and Argon2 password hashing
+- pytest and Ruff
 
 ## Local setup
 
-Run these commands from the `backend` directory:
+Run commands from the backend directory:
 
 ```powershell
 uv sync
+```
+
+Configure backend/.env using .env.example as a template. Never commit .env or real secrets.
+
+Apply database migrations:
+
+```powershell
 uv run alembic upgrade head
+```
+
+Start the API:
+
+```powershell
 uv run uvicorn app.main:app --reload
 ```
 
-Configure the environment variables in `.env`. Never commit `.env` or production secrets.
-
-API documentation is available at `http://127.0.0.1:8000/docs`.
+- API: http://127.0.0.1:8000
+- Interactive API docs: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
 
 ## Authentication
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `GET /api/v1/auth/me`
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
+- GET /api/v1/auth/me
 
-Registration creates a user, an institute workspace, and an owner membership.
+Registration creates a user, an institute workspace, and an owner membership. Passwords are stored as Argon2 hashes. Login returns a bearer access token.
 
-## Institute workspaces
+## Workspace and tenant isolation
 
-All institute-scoped requests require a valid bearer token and an `X-Institute-ID` header.
+Every institute-scoped request requires:
+- Authorization: Bearer ACCESS_TOKEN
+- X-Institute-ID: the institute UUID from GET /api/v1/institutes
 
-- `GET /api/v1/institutes` — list workspaces the authenticated user belongs to.
-- `GET /api/v1/institutes/current` — read the selected workspace.
-- `PATCH /api/v1/institutes/current` — rename the selected workspace (owner/admin).\n- `GET /api/v1/institutes/current/members` — list members of the selected workspace.
+The API verifies membership on the server. Every course, lead, follow-up and notification query is scoped to the selected institute. Never rely on frontend filtering for access control.
 
-The backend verifies that the authenticated user is a member of the requested institute. Never rely on frontend filtering for tenant isolation.
+Workspace endpoints:
+- GET /api/v1/institutes
+- GET /api/v1/institutes/current
+- PATCH /api/v1/institutes/current
+- GET /api/v1/institutes/current/members
+- POST /api/v1/institutes/current/members
+- PATCH /api/v1/institutes/current/members/{user_id}
+- DELETE /api/v1/institutes/current/members/{user_id}
 
-## Development
+Only existing active user accounts can currently be added to a workspace. Email invitations are not implemented yet. The owner cannot be removed or demoted through these endpoints.
+
+## Courses
+
+- GET /api/v1/courses
+- POST /api/v1/courses (owner/admin)
+- GET /api/v1/courses/{course_id}
+- PATCH /api/v1/courses/{course_id} (owner/admin)
+- DELETE /api/v1/courses/{course_id} (archives; owner/admin)
+
+## Admission leads
+
+Pipeline statuses: new, contacted, interested, follow_up, registered, lost.
+
+- GET /api/v1/leads (supports status, search, limit and offset)
+- POST /api/v1/leads
+- GET /api/v1/leads/{lead_id}
+- PATCH /api/v1/leads/{lead_id}
+- DELETE /api/v1/leads/{lead_id}
+- GET /api/v1/leads/export/csv
+- POST /api/v1/leads/import/csv (send raw CSV text as text/plain)
+
+Course and assigned staff references are checked against the current workspace.
+
+## Follow-ups
+
+- GET /api/v1/followups (supports completed, overdue_only, limit and offset)
+- POST /api/v1/followups
+- PATCH /api/v1/followups/{followup_id}
+
+Follow-ups are linked to a lead and assigned to an existing workspace member.
+
+## Notifications
+
+- GET /api/v1/notifications
+- PATCH /api/v1/notifications/{notification_id}/read
+
+Notifications are scoped to the current user and workspace. Email delivery and automated reminder scheduling are future work.
+
+## Analytics
+
+- GET /api/v1/analytics/summary
+- GET /api/v1/analytics/lead-sources
+- GET /api/v1/analytics/course-demand
+
+The conversion rate is registered leads divided by all leads, expressed as a percentage.
+
+## Quality checks
 
 ```powershell
-uv run pytest
 uv run ruff check .
+uv run pytest
 ```
+
+## Current MVP boundaries
+
+Included: authentication, workspaces, roles, courses, leads, pipeline, follow-up scheduling, in-app notifications, CSV import/export, dashboard summary and basic analytics.
+
+Not yet included: email invitations, email reminders, password reset, audit log, bulk employee import, external messaging integrations, billing/subscriptions, advanced automation, and production deployment hardening.
+
+See AGENTS.md for the product brief, architectural constraints and development rules.
