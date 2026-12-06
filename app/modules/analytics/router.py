@@ -1,0 +1,37 @@
+from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+from app.db.session import get_db
+from app.models import FollowUp, InstituteMembership, Lead
+from app.modules.institutes.dependencies import get_current_membership
+from app.modules.analytics.schemas import DashboardSummary
+
+router = APIRouter()
+
+@router.get("/summary", response_model=DashboardSummary)
+def dashboard_summary(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+    institute_id = membership.institute_id
+    total = db.scalar(select(func.count(Lead.id)).where(Lead.institute_id == institute_id)) or 0
+    def count_status(value):
+        return db.scalar(select(func.count(Lead.id)).where(Lead.institute_id == institute_id, Lead.status == value)) or 0
+    new = count_status("new")
+    registered = count_status("registered")
+    lost = count_status("lost")
+    active = total - registered - lost
+    now = datetime.now(timezone.utc)
+    overdue = db.scalar(select(func.count(FollowUp.id)).where(FollowUp.institute_id == institute_id, FollowUp.is_completed.is_(False), FollowUp.due_at < now)) or 0
+    upcoming = db.scalar(select(func.count(FollowUp.id)).where(FollowUp.institute_id == institute_id, FollowUp.is_completed.is_(False), FollowUp.due_at >= now, FollowUp.due_at <= now + timedelta(days=7))) or 0
+    conversion = round((registered / total) * 100, 2) if total else 0.0
+    return DashboardSummary(total_leads=total, new_leads=new, active_leads=active, registered_leads=registered, lost_leads=lost, overdue_followups=overdue, upcoming_followups=upcoming, conversion_rate=conversion)
+
+@router.get("/lead-sources")
+def lead_sources(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+    rows = db.execute(select(Lead.source, func.count(Lead.id)).where(Lead.institute_id == membership.institute_id).group_by(Lead.source).order_by(func.count(Lead.id).desc())).all()
+    return [{"source": source or "unknown", "count": count} for source, count in rows]
+
+@router.get("/course-demand")
+def course_demand(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+    from app.models import Course
+    rows = db.execute(select(Course.name, func.count(Lead.id)).join(Lead, Lead.course_id == Course.id, isouter=True).where(Course.institute_id == membership.institute_id).group_by(Course.id, Course.name).order_by(func.count(Lead.id).desc())).all()
+    return [{"course": name, "inquiries": count} for name, count in rows]
