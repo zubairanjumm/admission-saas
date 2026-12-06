@@ -21,3 +21,10 @@ class InstituteDetailResponse(InstituteWorkspaceResponse):
 
 class InstituteUpdateRequest(BaseModel):
     name: str = Field(min_length=2, max_length=150)
+
+class InstituteMemberResponse(BaseModel):
+    user_id: UUID
+    full_name: str
+    email: str
+    role: InstituteRole
+    joined_at: datetime
