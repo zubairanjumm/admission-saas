@@ -1,4 +1,6 @@
-from uuid import UUID\n\nfrom fastapi import APIRouter, Depends, HTTPException, status
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,7 +11,9 @@ from app.modules.institutes.dependencies import (
     get_current_membership,
     require_roles,
 )
-from app.modules.institutes.schemas import (\n    InstituteMemberAddRequest,\n    InstituteMemberRoleUpdate,
+from app.modules.institutes.schemas import (
+    InstituteMemberAddRequest,
+    InstituteMemberRoleUpdate,
     InstituteDetailResponse,
     InstituteUpdateRequest,
     InstituteWorkspaceResponse,
