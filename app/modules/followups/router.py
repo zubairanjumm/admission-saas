@@ -50,12 +50,20 @@ def update_followup(followup_id: UUID, data: FollowUpUpdate, membership: Institu
     values = data.model_dump(exclude_unset=True)
     if values.get("assigned_to_id"):
         _ensure_member(db, membership.institute_id, values["assigned_to_id"])
+    previous_assignee = followup.assigned_to_id
     for key, value in values.items():
         setattr(followup, key, value)
     if values.get("is_completed") is True:
         followup.completed_at = datetime.now(timezone.utc)
     elif values.get("is_completed") is False:
         followup.completed_at = None
+    if followup.assigned_to_id != previous_assignee:
+        db.add(Notification(
+            institute_id=membership.institute_id,
+            user_id=followup.assigned_to_id,
+            title="Follow-up reassigned",
+            body=f"{followup.title} has been assigned to you.",
+        ))
     db.commit()
     db.refresh(followup)
     return followup
