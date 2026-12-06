@@ -11,7 +11,7 @@ from app.modules.followups.schemas import FollowUpCreate, FollowUpUpdate, Follow
 router = APIRouter()
 
 def _ensure_member(db, institute_id, user_id):
-    member = db.scalar(select(User.id).join_from(User, __import__("app.models", fromlist=["InstituteMembership"]).InstituteMembership).where(User.id == user_id, __import__("app.models", fromlist=["InstituteMembership"]).InstituteMembership.institute_id == institute_id))
+    member = db.scalar(select(User.id).join(InstituteMembership, InstituteMembership.user_id == User.id).where(User.id == user_id, InstituteMembership.institute_id == institute_id))
     if member is None:
         raise HTTPException(404, "Assigned user is not a member of this workspace")
 
