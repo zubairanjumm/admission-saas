@@ -14,7 +14,7 @@ router = APIRouter()
 def _validate_related(db: Session, institute_id, course_id, assigned_to_id):
     if course_id and db.scalar(select(Course.id).where(Course.id == course_id, Course.institute_id == institute_id)) is None:
         raise HTTPException(404, "Course not found in this workspace")
-    if assigned_to_id and db.scalar(select(User.id).join_from(User, __import__("app.models", fromlist=["InstituteMembership"]).InstituteMembership).where(User.id == assigned_to_id, __import__("app.models", fromlist=["InstituteMembership"]).InstituteMembership.institute_id == institute_id)) is None:
+    if assigned_to_id and db.scalar(select(User.id).join(InstituteMembership, InstituteMembership.user_id == User.id).where(User.id == assigned_to_id, InstituteMembership.institute_id == institute_id)) is None:
         raise HTTPException(404, "Assigned user is not a member of this workspace")
 
 @router.get("", response_model=list[LeadResponse])
