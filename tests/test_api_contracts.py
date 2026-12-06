@@ -9,7 +9,7 @@ def test_health_endpoint_is_registered():
 
 
 def test_all_mvp_modules_are_registered():
-    paths = {route.path for route in app.routes}
+    paths = set(app.openapi()["paths"])
     expected = {
         "/api/v1/auth/register",
         "/api/v1/institutes",
