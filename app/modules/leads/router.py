@@ -63,8 +63,10 @@ def update_lead(lead_id: UUID, data: LeadUpdate, membership: InstituteMembership
     if lead is None:
         raise HTTPException(404, "Lead not found")
     values = data.model_dump(exclude_unset=True)
-    if values.get("status") and values["status"] not in LEAD_STATUSES:
+    if "status" in values and values["status"] not in LEAD_STATUSES:
         raise HTTPException(422, "Invalid lead status")
+    if "full_name" in values and values["full_name"] is None:
+        raise HTTPException(422, "full_name cannot be null")
     _validate_related(db, membership.institute_id, values.get("course_id", lead.course_id), values.get("assigned_to_id", lead.assigned_to_id))
     if values.get("email"):
         values["email"] = values["email"].lower()
