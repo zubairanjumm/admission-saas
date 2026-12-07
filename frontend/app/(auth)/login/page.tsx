@@ -38,7 +38,7 @@ export default function LoginPage() {
       <section className="auth-story auth-story-login">
         <Link href="/login" className="auth-brand">
           <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
-          <span>admit<span className="text-violet-300">flow</span></span>
+          <span>Admissions workspace</span>
         </Link>
         <div className="auth-story-content">
           <div className="auth-eyebrow"><Sparkles size={14} /> YOUR ADMISSIONS, IN SYNC</div>
@@ -57,7 +57,7 @@ export default function LoginPage() {
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
             <span className="auth-brand-mark"><GraduationCap size={21} /></span>
-            <span>admit<span className="text-violet-600">flow</span></span>
+            <span>Admissions workspace</span>
           </Link>
         </div>
         <div className="auth-form-wrap">
@@ -77,7 +77,7 @@ export default function LoginPage() {
             <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={18} /></>}</button>
           </form>
           <div className="auth-secure-note"><span><LockKeyhole size={13} /></span> Your workspace is private and secure.</div>
-          <p className="auth-switch">New to admitflow? <Link href="/register">Create an account <ArrowRight size={14} /></Link></p>
+          <p className="auth-switch">New here? <Link href="/register">Create an account <ArrowRight size={14} /></Link></p>
         </div>
         <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
       </section>
