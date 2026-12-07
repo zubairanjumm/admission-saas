@@ -3,8 +3,17 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, GraduationCap, LoaderCircle } from "lucide-react";
+import {
+  ArrowRight, Check, Eye, EyeOff, GraduationCap, LoaderCircle,
+  LockKeyhole, Mail, Sparkles, UserRound, Building2,
+} from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+
+const benefits = [
+  "Keep every prospective student in one place",
+  "Never lose track of the next follow-up",
+  "See how inquiries become enrollments",
+];
 
 export default function RegisterPage() {
   const { register, user, loading: sessionLoading } = useAuth();
@@ -12,6 +21,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ full_name: "", email: "", password: "", institute_name: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!sessionLoading && user) router.replace("/dashboard");
@@ -20,6 +30,13 @@ export default function RegisterPage() {
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
+
+  const passwordChecks = [
+    form.password.length >= 8,
+    /[A-Z]/.test(form.password) && /[a-z]/.test(form.password),
+    /[0-9]/.test(form.password),
+  ];
+  const strength = passwordChecks.filter(Boolean).length;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,34 +53,71 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden overflow-hidden bg-[#172554] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-2xl bg-blue-600"><GraduationCap size={25}/></div><span className="text-lg font-bold tracking-tight">Your workspace</span></div>
-        <div className="relative z-10 max-w-lg pb-12">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-blue-200">Built for education teams</p>
-          <h1 className="text-5xl font-semibold leading-[1.12] tracking-tight">Turn more inquiries into enrollments.</h1>
-          <p className="mt-6 max-w-md text-base leading-7 text-slate-300">Start with one organized place for every prospective student and every next step.</p>
+    <main className="auth-page min-h-screen">
+      <section className="auth-story auth-story-register">
+        <Link href="/login" className="auth-brand">
+          <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
+          <span>admit<span className="text-violet-300">flow</span></span>
+        </Link>
+
+        <div className="auth-story-content">
+          <div className="auth-eyebrow"><Sparkles size={14} /> BUILT FOR AMBITIOUS EDUCATION TEAMS</div>
+          <h1>Make every inquiry<br />count.</h1>
+          <p className="auth-story-copy">The clearer way to manage admissions, stay on top of follow-ups, and turn interest into enrollment.</p>
+          <div className="auth-benefits">
+            {benefits.map((benefit) => (
+              <div key={benefit} className="auth-benefit"><span><Check size={14} /></span>{benefit}</div>
+            ))}
+          </div>
         </div>
-        <p className="text-xs text-slate-400">Your admission workflow, in one place.</p>
-        <div className="absolute -right-24 -top-20 size-96 rounded-full border border-white/10"/>
-        <div className="absolute -bottom-40 -left-20 size-[28rem] rounded-full bg-blue-600/20 blur-3xl"/>
+
+        <div className="auth-preview" aria-label="Preview of an admissions pipeline">
+          <div className="auth-preview-top"><div><span className="auth-preview-dot" /> ADMISSIONS OVERVIEW</div><span>THIS MONTH</span></div>
+          <div className="auth-preview-metric"><strong>248</strong><span>New inquiries <b>↗ 18.6%</b></span></div>
+          <div className="auth-preview-bars">
+            {[42, 64, 48, 78, 58, 91, 70, 100, 76, 88, 61, 95].map((height, index) => <span key={index} style={{ height: height + "%" }} />)}
+          </div>
+          <div className="auth-preview-footer"><span><i className="preview-dot violet" /> New inquiries</span><span><i className="preview-dot mint" /> Enrollments</span><span>Live preview</span></div>
+        </div>
+        <div className="auth-story-foot">A more thoughtful way to run admissions.</div>
+        <div className="auth-orb auth-orb-one" /><div className="auth-orb auth-orb-two" />
       </section>
-      <section className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[430px]">
-          <div className="mb-8 flex items-center gap-3 lg:hidden"><div className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><GraduationCap/></div><span className="font-bold">Your workspace</span></div>
-          <p className="text-sm font-semibold text-blue-600">GET STARTED</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">Create your academy workspace</h2>
-          <p className="mt-2 text-sm text-slate-500">Set up your account. You can invite your team later.</p>
-          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-            <label className="block text-sm font-medium text-slate-700">Your full name<input className="field mt-2" required minLength={2} value={form.full_name} onChange={(e) => update("full_name", e.target.value)} placeholder="Alex Morgan"/></label>
-            <label className="block text-sm font-medium text-slate-700">Academy name<input className="field mt-2" required minLength={2} value={form.institute_name} onChange={(e) => update("institute_name", e.target.value)} placeholder="Bright Future Academy"/></label>
-            <label className="block text-sm font-medium text-slate-700">Work email<input className="field mt-2" type="email" required value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@academy.com"/></label>
-            <label className="block text-sm font-medium text-slate-700">Password<input className="field mt-2" type="password" required minLength={8} maxLength={128} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="At least 8 characters"/></label>
-            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <button className="btn-primary w-full" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={17}/> : null}Create workspace<ArrowRight size={17}/></button>
-          </form>
-          <p className="mt-6 text-center text-sm text-slate-500">Already have an account? <Link className="font-semibold text-blue-600" href="/login">Sign in</Link></p>
+
+      <section className="auth-form-side">
+        <div className="auth-mobile-brand">
+          <Link href="/login" className="auth-brand auth-brand-dark">
+            <span className="auth-brand-mark"><GraduationCap size={21} /></span>
+            <span>admit<span className="text-violet-600">flow</span></span>
+          </Link>
         </div>
+        <div className="auth-form-wrap auth-form-wrap-register">
+          <div className="auth-form-heading">
+            <div className="auth-step">YOUR WORKSPACE <span>01 / 01</span></div>
+            <h2>Create your account</h2>
+            <p>Start organizing your admissions in minutes.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            <label className="auth-label">Your name
+              <span className="auth-input-wrap"><UserRound size={17} /><input autoComplete="name" required minLength={2} value={form.full_name} onChange={(e) => update("full_name", e.target.value)} placeholder="e.g. Alex Morgan" /></span>
+            </label>
+            <label className="auth-label">Academy or institute name
+              <span className="auth-input-wrap"><Building2 size={17} /><input autoComplete="organization" required minLength={2} value={form.institute_name} onChange={(e) => update("institute_name", e.target.value)} placeholder="e.g. Bright Future Academy" /></span>
+            </label>
+            <label className="auth-label">Work email
+              <span className="auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" required value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@academy.com" /></span>
+            </label>
+            <label className="auth-label">Create a password
+              <span className="auth-input-wrap"><LockKeyhole size={17} /><input type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={128} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="At least 8 characters" /><button className="auth-reveal" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span>
+            </label>
+            {form.password.length > 0 && <div className="password-strength"><div className="password-strength-bars">{[1,2,3].map((part) => <span key={part} className={strength >= part ? "filled" : ""} />)}</div><span>{strength === 3 ? "Good password" : strength === 2 ? "Getting stronger" : "Use 8+ characters, letters and a number"}</span></div>}
+            {error && <p role="alert" className="auth-error">{error}</p>}
+            <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Create workspace <ArrowRight size={18} /></>}</button>
+          </form>
+          <div className="auth-terms">By creating an account, you agree to use admitflow responsibly. Your workspace starts private.</div>
+          <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
+        </div>
+        <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
       </section>
     </main>
   );
