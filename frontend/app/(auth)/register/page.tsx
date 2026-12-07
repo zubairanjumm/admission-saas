@@ -57,7 +57,7 @@ export default function RegisterPage() {
       <section className="auth-story auth-story-register">
         <Link href="/login" className="auth-brand">
           <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
-          <span>admit<span className="text-violet-300">flow</span></span>
+          <span>Admissions workspace</span>
         </Link>
 
         <div className="auth-story-content">
@@ -87,7 +87,7 @@ export default function RegisterPage() {
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
             <span className="auth-brand-mark"><GraduationCap size={21} /></span>
-            <span>admit<span className="text-violet-600">flow</span></span>
+            <span>Admissions workspace</span>
           </Link>
         </div>
         <div className="auth-form-wrap auth-form-wrap-register">
@@ -114,7 +114,7 @@ export default function RegisterPage() {
             {error && <p role="alert" className="auth-error">{error}</p>}
             <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Create workspace <ArrowRight size={18} /></>}</button>
           </form>
-          <div className="auth-terms">By creating an account, you agree to use admitflow responsibly. Your workspace starts private.</div>
+          <div className="auth-terms">By creating an account, you agree to use this service responsibly. Your workspace starts private.</div>
           <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
         </div>
         <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
