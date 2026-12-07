@@ -1,24 +1,31 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "/api/v1").replace(/\/$/, "");
 
 type ApiOptions = RequestInit & { auth?: boolean; institute?: boolean };
 
+function readCookie(name: string) {
+  if (typeof document === "undefined") return null;
+  const prefix = name + "=";
+  const entry = document.cookie.split("; ").find((item) => item.startsWith(prefix));
+  return entry ? decodeURIComponent(entry.slice(prefix.length)) : null;
+}
+
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { auth = true, institute = true, headers: suppliedHeaders, ...init } = options;
+  const { auth: _auth = true, institute = true, headers: suppliedHeaders, ...init } = options;
   const headers = new Headers(suppliedHeaders);
+  const method = (init.method || "GET").toUpperCase();
 
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
   if (typeof window !== "undefined") {
-    if (auth) {
-      const token = window.localStorage.getItem("admissionflow_token");
-      if (token) headers.set("Authorization", `Bearer ${token}`);
-    }
-
     if (institute) {
       const instituteId = window.localStorage.getItem("admissionflow_institute");
       if (instituteId) headers.set("X-Institute-ID", instituteId);
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+      const csrfToken = readCookie("csrf_token");
+      if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
     }
   }
 
@@ -27,10 +34,11 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers,
+      credentials: "same-origin",
       cache: "no-store",
     });
   } catch {
-    throw new Error("Cannot reach the API. Check that the backend is running and NEXT_PUBLIC_API_URL is correct.");
+    throw new Error("Cannot reach the API. Check that the backend is running and the API proxy is configured.");
   }
 
   if (response.status === 204) return undefined as T;

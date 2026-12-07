@@ -1,3 +1,6 @@
+from typing import Literal
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +11,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     DATABASE_URL: str
+    COOKIE_SECURE: bool = True
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
@@ -18,6 +23,20 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def validate_security_settings(self):
+        if not self.DEBUG and (
+            len(self.SECRET_KEY) < 32
+            or "CHANGE_ME" in self.SECRET_KEY
+            or "ci-only" in self.SECRET_KEY
+        ):
+            raise ValueError(
+                "Production SECRET_KEY must be a unique random value of at least 32 characters"
+            )
+        if self.COOKIE_SAMESITE == "none" and not self.COOKIE_SECURE:
+            raise ValueError("SameSite=None cookies require COOKIE_SECURE=true")
+        return self
 
 
 settings = Settings()

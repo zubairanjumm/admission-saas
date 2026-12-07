@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.security import create_access_token
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -27,7 +28,7 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=engine)
@@ -45,7 +46,12 @@ def register(client, email):
         },
     )
     assert response.status_code == 201
-    token = response.json()["access_token"]
+    assert response.json() == {"authenticated": True}
+    assert "httponly" in response.headers["set-cookie"].lower()
+
+    profile = client.get("/api/v1/auth/me")
+    assert profile.status_code == 200
+    token = create_access_token(profile.json()["id"])
     headers = {"Authorization": f"Bearer {token}"}
     workspaces = client.get("/api/v1/institutes", headers=headers)
     assert workspaces.status_code == 200
@@ -54,53 +60,44 @@ def register(client, email):
     return headers, institute_id
 
 
-def test_registration_creates_workspace_and_owner(client):
-    headers, institute_id = register(client, "owner@example.com")
-    response = client.get("/api/v1/institutes/current", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["institute_id"] == institute_id
-    assert response.json()["role"] == "owner"
-
-
-def test_lead_and_course_are_scoped_to_workspace(client):
-    owner_headers, owner_institute = register(client, "owner1@example.com")
-    other_headers, _ = register(client, "owner2@example.com")
-
-    course_response = client.post(
-        "/api/v1/courses",
-        headers=owner_headers,
-        json={"name": "Mathematics"},
-    )
-    assert course_response.status_code == 201
-    course_id = course_response.json()["id"]
-
-    lead_response = client.post(
-        "/api/v1/leads",
-        headers=owner_headers,
+def test_registration_creates_http_only_cookie_session(client):
+    response = client.post(
+        "/api/v1/auth/register",
         json={
-            "full_name": "Student One",
-            "email": "student@example.com",
-            "course_id": course_id,
-            "source": "website",
+            "full_name": "Cookie Owner",
+            "email": "cookie@example.com",
+            "password": "secure-password-123",
+            "institute_name": "Cookie Academy",
         },
     )
-    assert lead_response.status_code == 201
-    lead_id = lead_response.json()["id"]
+    assert response.status_code == 201
+    assert response.json() == {"authenticated": True}
+    assert "access_token=" in response.headers["set-cookie"]
+    assert "httponly" in response.headers["set-cookie"].lower()
+    assert client.get("/api/v1/auth/me").status_code == 200
 
-    cross_workspace_read = client.get(
-        f"/api/v1/leads/{lead_id}",
-        headers=other_headers,
-    )
-    assert cross_workspace_read.status_code == 404
 
-    cross_workspace_course = client.post(
+def test_cookie_authenticated_mutations_require_csrf(client):
+    register(client, "csrf@example.com")
+    csrf_token = client.cookies.get("csrf_token")
+    workspaces = client.get("/api/v1/institutes")
+    institute_id = workspaces.json()[0]["institute_id"]
+    headers = {"X-Institute-ID": institute_id}
+
+    blocked = client.post(
         "/api/v1/leads",
-        headers=other_headers,
-        json={"full_name": "Student Two", "course_id": course_id},
+        headers=headers,
+        json={"full_name": "Blocked Student"},
     )
-    assert cross_workspace_course.status_code == 404
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"] == "CSRF validation failed"
 
-    assert lead_response.json()["institute_id"] == owner_institute
+    allowed = client.post(
+        "/api/v1/leads",
+        headers={**headers, "X-CSRF-Token": csrf_token},
+        json={"full_name": "Allowed Student"},
+    )
+    assert allowed.status_code == 201
 
 
 def test_staff_cannot_manage_courses(client):

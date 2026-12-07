@@ -1,57 +1,55 @@
-
 import re
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import (
-    hash_password,
-    verify_password,
+    clear_auth_cookies,
     create_access_token,
+    hash_password,
+    set_auth_cookies,
+    verify_password,
 )
 from app.db.session import get_db
-from app.models import User, Institute, InstituteMembership
+from app.models import Institute, InstituteMembership, User
+from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.schemas import (
-    RegisterRequest,
+    AuthResponse,
     LoginRequest,
-    TokenResponse,
+    RegisterRequest,
     UserResponse,
 )
-from app.modules.auth.dependencies import get_current_user
 
 router = APIRouter()
 
 
+def _start_session(response: Response, user_id: str) -> None:
+    set_auth_cookies(response, create_access_token(user_id))
+
+
 @router.post(
     "/register",
-    response_model=TokenResponse,
+    response_model=AuthResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def register(
     data: RegisterRequest,
+    response: Response,
     db: Session = Depends(get_db),
 ):
     email = str(data.email).lower()
-
-    existing_user = db.scalar(
-        select(User).where(User.email == email)
-    )
-
+    existing_user = db.scalar(select(User).where(User.email == email))
     if existing_user:
-        raise HTTPException(
-            status_code=409,
-            detail="Email already registered",
-        )
+        raise HTTPException(status_code=409, detail="Email already registered")
 
     slug_base = re.sub(
         r"[^a-z0-9]+",
         "-",
         data.institute_name.lower(),
     ).strip("-") or "institute"
-
     institute_slug = f"{slug_base}-{secrets.token_hex(3)}"
 
     try:
@@ -60,28 +58,19 @@ def register(
             email=email,
             password_hash=hash_password(data.password),
         )
-
-        institute = Institute(
-            name=data.institute_name,
-            slug=institute_slug,
-        )
-
+        institute = Institute(name=data.institute_name, slug=institute_slug)
         db.add_all([user, institute])
         db.flush()
-
-        membership = InstituteMembership(
-            user_id=user.id,
-            institute_id=institute.id,
-            role="owner",
+        db.add(
+            InstituteMembership(
+                user_id=user.id,
+                institute_id=institute.id,
+                role="owner",
+            )
         )
-
-        db.add(membership)
         db.commit()
-
-        return TokenResponse(
-            access_token=create_access_token(str(user.id))
-        )
-
+        _start_session(response, str(user.id))
+        return AuthResponse()
     except IntegrityError:
         db.rollback()
         raise HTTPException(
@@ -89,39 +78,33 @@ def register(
             detail="Could not create account. Please try again.",
         )
 
-    except Exception:
-        db.rollback()
-        raise
 
-
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=AuthResponse)
 def login(
     data: LoginRequest,
+    response: Response,
     db: Session = Depends(get_db),
 ):
     email = str(data.email).lower()
-
-    user = db.scalar(
-        select(User).where(User.email == email)
-    )
-
+    user = db.scalar(select(User).where(User.email == email))
     if (
         not user
         or not user.is_active
         or not verify_password(data.password, user.password_hash)
     ):
-        raise HTTPException(
-            status_code=401,
-            detail="Incorrect email or password",
-        )
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
 
-    return TokenResponse(
-        access_token=create_access_token(str(user.id))
-    )
+    _start_session(response, str(user.id))
+    return AuthResponse()
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout():
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    clear_auth_cookies(response)
+    return response
 
 
 @router.get("/me", response_model=UserResponse)
-def get_me(
-    current_user: User = Depends(get_current_user),
-):
+def get_me(current_user: User = Depends(get_current_user)):
     return current_user

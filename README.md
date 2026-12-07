@@ -143,7 +143,7 @@ npm run dev
 
 The frontend runs at http://localhost:3000. The backend must be running at http://127.0.0.1:8000.
 
-Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to the backend API base URL, including `/api/v1`.
+Set `BACKEND_URL` in `frontend/.env.local` to the backend origin (local default: `http://127.0.0.1:8000`). Browser API calls use the same-origin `/api/v1` rewrite so session cookies are not exposed to JavaScript.
 
 For a deployed frontend, set the backend `CORS_ORIGINS` environment variable to a JSON array containing the exact frontend origin, for example `["https://your-domain.example"]`. Keep `DEBUG=false` in deployed environments.
 
@@ -156,4 +156,4 @@ npm run build
 
 The current frontend includes account registration/login, a workspace dashboard, leads, courses, follow-ups, analytics, team, notifications and basic workspace settings. Team members must already have accounts; email invitations are not implemented yet.
 
-Authentication currently stores the API access token in browser localStorage for the initial MVP. Before production launch, replace this with a secure HttpOnly-cookie/BFF session approach and add rate limiting, password reset, email delivery, backups, monitoring and billing.
+Browser authentication now uses HttpOnly session cookies (not localStorage), CSRF validation for cookie-authenticated mutations, same-origin API rewrites, strict origin checks, and baseline security headers. Bearer authentication remains available for trusted API clients. Production still requires a unique secret, HTTPS cookies, exact production origins, rate limiting, verified email/password recovery, backups, monitoring, and a reviewed deployment configuration.

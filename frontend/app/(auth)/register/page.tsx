@@ -32,7 +32,7 @@ export default function RegisterPage() {
   }
 
   const passwordChecks = [
-    form.password.length >= 8,
+    form.password.length >= 12,
     /[A-Z]/.test(form.password) && /[a-z]/.test(form.password),
     /[0-9]/.test(form.password),
   ];
@@ -108,9 +108,9 @@ export default function RegisterPage() {
               <span className="auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" required value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@academy.com" /></span>
             </label>
             <label className="auth-label">Create a password
-              <span className="auth-input-wrap"><LockKeyhole size={17} /><input type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={128} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="At least 8 characters" /><button className="auth-reveal" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span>
+              <span className="auth-input-wrap"><LockKeyhole size={17} /><input type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={12} maxLength={128} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="At least 12 characters" /><button className="auth-reveal" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span>
             </label>
-            {form.password.length > 0 && <div className="password-strength"><div className="password-strength-bars">{[1,2,3].map((part) => <span key={part} className={strength >= part ? "filled" : ""} />)}</div><span>{strength === 3 ? "Good password" : strength === 2 ? "Getting stronger" : "Use 8+ characters, letters and a number"}</span></div>}
+            {form.password.length > 0 && <div className="password-strength"><div className="password-strength-bars">{[1,2,3].map((part) => <span key={part} className={strength >= part ? "filled" : ""} />)}</div><span>{strength === 3 ? "Good password" : strength === 2 ? "Getting stronger" : "Use 12+ characters, letters and a number"}</span></div>}
             {error && <p role="alert" className="auth-error">{error}</p>}
             <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Create workspace <ArrowRight size={18} /></>}</button>
           </form>

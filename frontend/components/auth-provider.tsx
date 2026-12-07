@@ -26,11 +26,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const loadSession = useCallback(async (token: string) => {
-    window.localStorage.setItem("admissionflow_token", token);
+  const loadSession = useCallback(async () => {
     const [profile, workspaces] = await Promise.all([
-      apiFetch<User>("/auth/me"),
-      apiFetch<Institute[]>("/institutes"),
+      apiFetch<User>("/auth/me", { institute: false }),
+      apiFetch<Institute[]>("/institutes", { institute: false }),
     ]);
     setUser(profile);
     setInstitutes(workspaces);
@@ -41,15 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const token = window.localStorage.getItem("admissionflow_token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
     try {
-      await loadSession(token);
+      await loadSession();
     } catch {
-      window.localStorage.removeItem("admissionflow_token");
       window.localStorage.removeItem("admissionflow_institute");
       setUser(null);
       setInstitutes([]);
@@ -64,32 +57,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const result = await apiFetch<{ access_token: string }>("/auth/login", {
+    await apiFetch<{ authenticated: boolean }>("/auth/login", {
       method: "POST",
       auth: false,
       institute: false,
       body: JSON.stringify({ email, password }),
     });
-    await loadSession(result.access_token);
+    await loadSession();
   }, [loadSession]);
 
   const register = useCallback(async (input: { full_name: string; email: string; password: string; institute_name: string }) => {
-    const result = await apiFetch<{ access_token: string }>("/auth/register", {
+    await apiFetch<{ authenticated: boolean }>("/auth/register", {
       method: "POST",
       auth: false,
       institute: false,
       body: JSON.stringify(input),
     });
-    await loadSession(result.access_token);
+    await loadSession();
   }, [loadSession]);
 
   const logout = useCallback(() => {
-    window.localStorage.removeItem("admissionflow_token");
-    window.localStorage.removeItem("admissionflow_institute");
-    setUser(null);
-    setInstitutes([]);
-    setInstitute(null);
-    router.replace("/login");
+    void apiFetch<void>("/auth/logout", {
+      method: "POST",
+      auth: false,
+      institute: false,
+    }).finally(() => {
+      window.localStorage.removeItem("admissionflow_institute");
+      setUser(null);
+      setInstitutes([]);
+      setInstitute(null);
+      router.replace("/login");
+    });
   }, [router]);
 
   const selectInstitute = useCallback((instituteId: string) => {
