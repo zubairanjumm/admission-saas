@@ -161,4 +161,4 @@ Browser authentication now uses HttpOnly session cookies (not localStorage), CSR
 
 ## Production readiness and integrations
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the prepared Cloudflare/Cloud Run/Neon pilot deployment. See [docs/SECURITY.md](docs/SECURITY.md) for the security controls now in place and the remaining production launch gates. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the email and messaging integration sequence. See [docs/CUSTOMER-VALIDATION.md](docs/CUSTOMER-VALIDATION.md) for competitor research and the customer discovery plan.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the prepared Render/Neon pilot deployment. See [docs/SECURITY.md](docs/SECURITY.md) for the security controls now in place and the remaining production launch gates. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the email and messaging integration sequence. See [docs/CUSTOMER-VALIDATION.md](docs/CUSTOMER-VALIDATION.md) for competitor research and the customer discovery plan.

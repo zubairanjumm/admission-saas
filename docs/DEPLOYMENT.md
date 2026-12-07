@@ -1,29 +1,28 @@
-# Pilot deployment guide: Cloudflare + Cloud Run + Neon
+# No-cost pilot deployment: Render + Neon
 
-This is a low-cost pilot architecture, not a claim of production-grade reliability.
+This deployment target is for a controlled preview or small pilot, not a reliable commercial production service.
 
-- Frontend: Cloudflare Pages static export.
-- API: Google Cloud Run running the existing FastAPI application.
-- Database: Neon Postgres.
-- Same-origin API proxy: Cloudflare Pages Function. It forwards /api/v1 requests and session cookies to the API, so browser JavaScript never receives the HttpOnly access token.
+- Frontend: Next.js on Render Free.
+- API: FastAPI on Render Free.
+- Database: Neon Postgres Free.
+- Same-origin API proxy: Next.js rewrites /api/v1 to the FastAPI service. The browser receives the HttpOnly session cookie from the frontend origin, so the access token is not exposed to JavaScript.
 
-## Important cost and reliability notes
+## Free-tier limitations
 
-- Cloudflare Workers Free currently lists 100,000 requests/day and 10 ms CPU per invocation. Pages Functions run on the Workers platform, so stay within its limits.
-- Google Cloud Run currently lists a request-based free tier of 2 million requests/month, 180,000 vCPU-seconds, and 360,000 GiB-seconds. A billing account is required and usage beyond free allowances can be charged. Set a low maximum instance count and billing alerts; alerts are not a hard spending cap.
-- Neon Free currently lists 1 GB storage per project, 100 CU-hours/month, and 5 GB public network transfer. Compute scales to zero after inactivity; the free plan is suitable for an early pilot, not a substitute for a backup/restore plan.
-- Confirm current regional eligibility and pricing before choosing a Cloud Run region. Network egress and region selection can affect cost and latency.
-- Do not accept sensitive student records from paying customers until backups, restore tests, monitoring, rate limiting, and the remaining security gates in SECURITY.md are complete.
+- Render Free web services spin down after 15 minutes without inbound traffic and can take about a minute to start again. Render explicitly says not to use Free instances for production applications.
+- Render's 750 free instance hours are shared across free web services in the workspace. Two services consume this allowance faster than one.
+- Neon Free currently provides 1 GB storage, 100 CU-hours/month, and 5 GB public network transfer per project. Compute scales to zero after inactivity. Keep independent exports/backups; do not assume the free tier is a production backup plan.
+- This setup is intended to validate workflows with a small group and synthetic or low-risk pilot data. Upgrade hosting and backup capability before relying on it for paying customers' student records.
 
 ## 1. Create the Neon database
 
-1. Create a Neon account and a Postgres project.
-2. Choose a region near the intended Cloud Run region.
-3. Copy the pooled connection string from Neon.
+1. Connect the Neon app and create a Postgres project.
+2. Choose a region close to the Render service region.
+3. Copy the pooled connection string.
 4. Change its scheme to SQLAlchemy's psycopg driver form: postgresql+psycopg://...
 5. Keep the connection string private. Do not add it to GitHub.
 
-Run migrations from the backend directory in PowerShell:
+Run migrations from the backend/repository root in PowerShell:
 
 ```powershell
 $env:DATABASE_URL = Read-Host "Paste the Neon pooled DATABASE_URL"
@@ -31,55 +30,32 @@ uv run alembic upgrade head
 Remove-Item Env:DATABASE_URL
 ```
 
-Use the same pooled connection string when configuring Cloud Run.
+## 2. Connect Render and deploy both services
 
-## 2. Deploy the FastAPI API to Google Cloud Run
+1. Connect the Render app.
+2. In Render, create a new Blueprint from this GitHub repository.
+3. Render will read the root render.yaml file and configure admission-api and admission-frontend.
+4. When prompted for DATABASE_URL, paste the Neon pooled connection string. Do not paste it into chat or commit it.
+5. Render generates SECRET_KEY for the API service. Keep DEBUG=false and COOKIE_SECURE=true.
+6. Deploy both services. The frontend's BACKEND_URL is linked to the API service host through the Blueprint.
+7. The configured frontend origin is https://admission-frontend.onrender.com. If Render assigns a different hostname, update the API service's CORS_ORIGINS to a JSON array containing the exact frontend origin, then redeploy the API.
+8. Verify the API health endpoint at https://admission-api.onrender.com/health.
+9. Open https://admission-frontend.onrender.com and test registration, login, refresh, logout, lead creation, follow-up creation, and workspace isolation.
 
-Prerequisites: Google Cloud account, a billing account, Google Cloud CLI, and a project with Cloud Run and Cloud Build enabled.
+## 3. Production environment checklist
 
-1. Install the Google Cloud CLI and run gcloud auth login.
-2. Select the intended project with gcloud config set project YOUR_PROJECT_ID.
-3. Create two Secret Manager secrets: admission-database-url and admission-secret-key. Store the Neon connection string and a newly generated random secret (at least 32 characters) in those secrets.
-4. Grant the Cloud Run service identity permission to access those two secrets.
-5. From the repository root, deploy the service:
+API service:
+- DATABASE_URL: Neon pooled Postgres URL with postgresql+psycopg:// scheme.
+- SECRET_KEY: generated by Render.
+- DEBUG=false.
+- COOKIE_SECURE=true.
+- COOKIE_SAMESITE=lax.
+- CORS_ORIGINS: JSON array with the exact frontend origin.
 
-```powershell
-gcloud run deploy admission-api --source . --region asia-south1 --allow-unauthenticated --port 8080 --memory 512Mi --cpu 1 --min 0 --max 1
-```
+Frontend service:
+- NEXT_PUBLIC_API_URL=/api/v1.
+- BACKEND_URL: linked to the API service host.
 
-6. In the Cloud Run service's Variables & Secrets settings, add:
-   - DEBUG=false
-   - COOKIE_SECURE=true
-   - COOKIE_SAMESITE=lax
-   - ACCESS_TOKEN_EXPIRE_MINUTES=30
-   - DATABASE_URL from Secret Manager secret admission-database-url
-   - SECRET_KEY from Secret Manager secret admission-secret-key
-   - CORS_ORIGINS as a JSON array containing the final Cloudflare Pages origin, for example ["https://your-project.pages.dev"].
-7. Verify the Cloud Run URL plus /health returns {"status":"ok"}.
+## 4. Before public commercial launch
 
-The app must have migrations applied before using the database-backed features. Do not expose a real database or secret in logs, screenshots, or chat.
-
-## 3. Deploy the frontend to Cloudflare Pages
-
-1. In Cloudflare, create a Pages project connected to this repository.
-2. Set the project root directory to frontend.
-3. Set build command to npm install && npm run build.
-4. Set build output directory to out.
-5. Set Node.js version to 22.
-6. Add the Pages Function variable API_ORIGIN with the Cloud Run API origin, e.g. https://admission-api-xxxxx-uc.a.run.app (no trailing slash).
-7. Deploy and note the Pages origin, e.g. https://your-project.pages.dev.
-8. Add that exact origin to Cloud Run's CORS_ORIGINS JSON array and redeploy the API.
-9. Test registration, login, refresh, logout, lead creation, and follow-up creation through the Pages domain. Confirm the access cookie is HttpOnly and Secure.
-
-The repository includes frontend/functions/api/v1/[[path]].ts, which proxies API calls and forwards cookies. Do not expose the backend access token as a NEXT_PUBLIC_ variable.
-
-## 4. Production gates before real customer data
-
-Complete every item in SECURITY.md, especially shared rate limiting, password recovery/email verification, database backups and restore tests, monitoring, and privacy/legal documents. Keep the first pilot small and use synthetic data until those gates are complete.
-
-## Official references
-
-- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
-- OpenNext/Cloudflare deployment guide: https://opennext.js.org/cloudflare/get-started
-- Cloud Run pricing and free tier: https://cloud.google.com/run/pricing
-- Neon free plan limits: https://neon.com/docs/introduction/pro-plan
+Complete every remaining item in SECURITY.md, especially distributed rate limiting, password recovery/email verification, automated backups and restore tests, monitoring, privacy/legal documents, and an appropriate always-on hosting plan. Render Free is not the production tier.
