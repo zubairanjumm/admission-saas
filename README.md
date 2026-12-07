@@ -124,3 +124,36 @@ Included: authentication, workspaces, roles, courses, leads, pipeline, follow-up
 Not yet included: email invitations, email reminders, password reset, audit log, bulk employee import, external messaging integrations, billing/subscriptions, advanced automation, and production deployment hardening.
 
 See AGENTS.md for the product brief, architectural constraints and development rules.
+
+
+## Frontend
+
+The Next.js frontend lives in `frontend/`.
+
+Requirements: Node.js 20.9 or newer (Node.js 22 LTS recommended).
+
+PowerShell setup:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env.local
+npm install
+npm run dev
+```
+
+The frontend runs at http://localhost:3000. The backend must be running at http://127.0.0.1:8000.
+
+Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to the backend API base URL, including `/api/v1`.
+
+For a deployed frontend, set the backend `CORS_ORIGINS` environment variable to a JSON array containing the exact frontend origin, for example `["https://your-domain.example"]`. Keep `DEBUG=false` in deployed environments.
+
+Frontend quality checks:
+
+```powershell
+npm run typecheck
+npm run build
+```
+
+The current frontend includes account registration/login, a workspace dashboard, leads, courses, follow-ups, analytics, team, notifications and basic workspace settings. Team members must already have accounts; email invitations are not implemented yet.
+
+Authentication currently stores the API access token in browser localStorage for the initial MVP. Before production launch, replace this with a secure HttpOnly-cookie/BFF session approach and add rate limiting, password reset, email delivery, backups, monitoring and billing.
