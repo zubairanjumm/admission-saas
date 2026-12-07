@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
 
 export const metadata: Metadata = {
-  title: "AdmissionFlow — Admission management",
-  description: "Manage academy inquiries, follow-ups and enrollments in one place.",
+  title: "Admission workspace",
+  description: "A simple workspace to manage prospective students, follow-ups and enrollments.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
