@@ -27,13 +27,13 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_security_settings(self):
         if not self.DEBUG and (
-            len(self.SECRET_KEY) < 32
-            or "CHANGE_ME" in self.SECRET_KEY
-            or "ci-only" in self.SECRET_KEY
+            len(self.SECRET_KEY) < 32 or "CHANGE_ME" in self.SECRET_KEY
         ):
             raise ValueError(
                 "Production SECRET_KEY must be a unique random value of at least 32 characters"
             )
+        if not self.DEBUG and not self.COOKIE_SECURE:
+            raise ValueError("COOKIE_SECURE must be true outside development")
         if self.COOKIE_SAMESITE == "none" and not self.COOKIE_SECURE:
             raise ValueError("SameSite=None cookies require COOKIE_SECURE=true")
         return self

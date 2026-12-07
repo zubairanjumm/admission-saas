@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: "POST",
       auth: false,
       institute: false,
-    }).finally(() => {
+    }).catch(() => undefined).finally(() => {
       window.localStorage.removeItem("admissionflow_institute");
       setUser(null);
       setInstitutes([]);

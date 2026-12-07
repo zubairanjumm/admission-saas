@@ -36,3 +36,22 @@ def test_cors_rejects_unconfigured_origin():
     )
 
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_untrusted_origin_cannot_submit_auth_requests():
+    response = client.post(
+        "/api/v1/auth/login",
+        headers={"Origin": "https://untrusted.example"},
+        json={"email": "nobody@example.com", "password": "irrelevant"},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Request origin is not allowed"
+
+
+def test_security_headers_are_present():
+    response = client.get("/health")
+
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["cache-control"] == "no-store"
