@@ -3,6 +3,8 @@ services:
     name: admission-api
     runtime: python
     plan: free
+    region: singapore
+    autoDeployTrigger: checksPass
     buildCommand: pip install uv && uv sync --frozen --no-dev --no-install-project
     startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -28,6 +30,8 @@ services:
     name: admission-frontend
     runtime: node
     plan: free
+    region: singapore
+    autoDeployTrigger: checksPass
     rootDir: frontend
     buildCommand: npm install && npm run build
     startCommand: npm run start -- --hostname 0.0.0.0 --port $PORT
@@ -41,4 +45,4 @@ services:
         fromService:
           type: web
           name: admission-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
