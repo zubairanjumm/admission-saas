@@ -51,6 +51,7 @@ API service:
 - COOKIE_SECURE=true.
 - COOKIE_SAMESITE=lax.
 - CORS_ORIGINS: JSON array with the exact frontend origin.
+- Optional email: RESEND_API_KEY and EMAIL_FROM, configured only after the sending domain is verified.
 
 Frontend service:
 - NEXT_PUBLIC_API_URL=/api/v1.

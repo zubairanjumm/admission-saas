@@ -44,6 +44,7 @@ These are not represented as completed features and must be addressed before pub
 8. Security review of every tenant-scoped query and every role-protected operation, plus automated end-to-end tests.
 9. Dependency and container/image vulnerability scanning; pinned deployment actions and dependency update policy.
 10. Abuse controls for CSV import and public endpoints, including request-size limits and spam protection.
+11. Durable email delivery: a transactional outbox, retry policy, bounce handling, and delivery audit trail. Current Resend assignment notifications are best-effort only.
 
 ## Session migration note
 
