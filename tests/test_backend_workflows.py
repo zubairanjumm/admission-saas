@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.rate_limit import reset_rate_limit_state
 from app.core.security import create_access_token
 from app.db.base import Base
 from app.db.session import get_db
@@ -12,6 +13,7 @@ from app.main import app
 
 @pytest.fixture
 def client():
+    reset_rate_limit_state()
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
