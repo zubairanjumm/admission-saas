@@ -1,7 +1,7 @@
 import csv
 import io
 from uuid import UUID
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
@@ -9,6 +9,7 @@ from app.models import Course, InstituteMembership, Lead, Notification, User
 from app.modules.institutes.dependencies import get_current_membership
 from app.modules.leads.schemas import LEAD_STATUSES, LeadCreate, LeadUpdate, LeadResponse
 from app.services.email import send_transactional_email
+from app.core.rate_limit import enforce_rate_limit
 
 router = APIRouter()
 
@@ -120,7 +121,10 @@ def export_leads_csv(membership: InstituteMembership = Depends(get_current_membe
     return Response(content=output.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=leads.csv"})
 
 @router.post("/import/csv", status_code=status.HTTP_200_OK)
-def import_leads_csv(csv_text: str = Body(media_type="text/plain"), membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+def import_leads_csv(request: Request, csv_text: str = Body(media_type="text/plain"), membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+    enforce_rate_limit(request, "csv_import", limit=10, window_seconds=3600)
+    if len(csv_text.encode("utf-8")) > 1_000_000:
+        raise HTTPException(413, "CSV file exceeds the 1 MB import limit")
     reader = csv.DictReader(io.StringIO(csv_text))
     required = {"full_name"}
     if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):

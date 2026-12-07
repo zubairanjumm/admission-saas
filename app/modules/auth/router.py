@@ -1,11 +1,12 @@
 import re
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.rate_limit import enforce_rate_limit
 from app.core.security import (
     clear_auth_cookies,
     create_access_token,
@@ -37,9 +38,11 @@ def _start_session(response: Response, user_id: str) -> None:
 )
 def register(
     data: RegisterRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ):
+    enforce_rate_limit(request, "register", limit=5, window_seconds=3600)
     email = str(data.email).lower()
     existing_user = db.scalar(select(User).where(User.email == email))
     if existing_user:
@@ -82,9 +85,11 @@ def register(
 @router.post("/login", response_model=AuthResponse)
 def login(
     data: LoginRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ):
+    enforce_rate_limit(request, "login", limit=10, window_seconds=900)
     email = str(data.email).lower()
     user = db.scalar(select(User).where(User.email == email))
     if (
