@@ -37,10 +37,10 @@ export default function RegisterPage() {
 
   return (
     <main className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden overflow-hidden bg-[#101c35] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-2xl bg-blue-600"><GraduationCap size={25}/></div><span className="text-lg font-bold tracking-tight">AdmissionFlow</span></div>
+      <section className="relative hidden overflow-hidden bg-[#172554] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-2xl bg-blue-600"><GraduationCap size={25}/></div><span className="text-lg font-bold tracking-tight">Your workspace</span></div>
         <div className="relative z-10 max-w-lg pb-12">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-blue-300">Built for education teams</p>
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-blue-200">Built for education teams</p>
           <h1 className="text-5xl font-semibold leading-[1.12] tracking-tight">Turn more inquiries into enrollments.</h1>
           <p className="mt-6 max-w-md text-base leading-7 text-slate-300">Start with one organized place for every prospective student and every next step.</p>
         </div>
@@ -50,7 +50,7 @@ export default function RegisterPage() {
       </section>
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-[430px]">
-          <div className="mb-8 flex items-center gap-3 lg:hidden"><div className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><GraduationCap/></div><span className="font-bold">AdmissionFlow</span></div>
+          <div className="mb-8 flex items-center gap-3 lg:hidden"><div className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><GraduationCap/></div><span className="font-bold">Your workspace</span></div>
           <p className="text-sm font-semibold text-blue-600">GET STARTED</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">Create your academy workspace</h2>
           <p className="mt-2 text-sm text-slate-500">Set up your account. You can invite your team later.</p>
