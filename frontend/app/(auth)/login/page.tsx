@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, GraduationCap, LoaderCircle } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, GraduationCap, LoaderCircle, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
 export default function LoginPage() {
@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!sessionLoading && user) router.replace("/dashboard");
@@ -33,32 +34,52 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_.95fr]">
-      <section className="relative hidden overflow-hidden bg-[#172554] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-2xl bg-blue-600"><GraduationCap size={25}/></div><span className="text-lg font-bold tracking-tight">Your workspace</span></div>
-        <div className="relative z-10 max-w-lg pb-12">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-blue-200">Admissions, organized</p>
-          <h1 className="text-5xl font-semibold leading-[1.12] tracking-tight">Every inquiry deserves a follow-up.</h1>
-          <p className="mt-6 max-w-md text-base leading-7 text-slate-300">Bring your academy's leads, admission team and follow-ups into one clear workspace.</p>
+    <main className="auth-page min-h-screen">
+      <section className="auth-story auth-story-login">
+        <Link href="/login" className="auth-brand">
+          <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
+          <span>admit<span className="text-violet-300">flow</span></span>
+        </Link>
+        <div className="auth-story-content">
+          <div className="auth-eyebrow"><Sparkles size={14} /> YOUR ADMISSIONS, IN SYNC</div>
+          <h1>Good to have<br />you back.</h1>
+          <p className="auth-story-copy">Pick up right where your team left off. Every lead, next step, and enrollment in one clear view.</p>
+          <div className="auth-benefits">
+            {["Know who needs a follow-up", "Keep your team moving together", "See progress without the spreadsheets"].map((item) => <div key={item} className="auth-benefit"><span><Check size={14} /></span>{item}</div>)}
+          </div>
         </div>
-        <p className="text-xs text-slate-400">A calmer way to manage admissions.</p>
-        <div className="absolute -right-24 -top-20 size-96 rounded-full border border-white/10"/>
-        <div className="absolute -bottom-40 -left-20 size-[28rem] rounded-full bg-blue-600/20 blur-3xl"/>
+        <div className="auth-quote-card"><span>“</span><p>Less chasing details. More time helping students take their next step.</p><small>THE ADMITFLOW APPROACH</small></div>
+        <div className="auth-story-foot">A more thoughtful way to run admissions.</div>
+        <div className="auth-orb auth-orb-one" /><div className="auth-orb auth-orb-two" />
       </section>
-      <section className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[410px]">
-          <div className="mb-10 flex items-center gap-3 lg:hidden"><div className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white"><GraduationCap/></div><span className="font-bold">Your workspace</span></div>
-          <p className="text-sm font-semibold text-blue-600">WELCOME BACK</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">Sign in to your workspace</h2>
-          <p className="mt-2 text-sm text-slate-500">Manage your inquiries and keep admissions moving.</p>
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <label className="block text-sm font-medium text-slate-700">Email address<input className="field mt-2" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@academy.com"/></label>
-            <label className="block text-sm font-medium text-slate-700">Password<input className="field mt-2" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password"/></label>
-            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <button className="btn-primary w-full" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={17}/> : null}Sign in<ArrowRight size={17}/></button>
-          </form>
-          <p className="mt-7 text-center text-sm text-slate-500">New to Your workspace? <Link className="font-semibold text-blue-600 hover:text-blue-700" href="/register">Create an account</Link></p>
+
+      <section className="auth-form-side">
+        <div className="auth-mobile-brand">
+          <Link href="/login" className="auth-brand auth-brand-dark">
+            <span className="auth-brand-mark"><GraduationCap size={21} /></span>
+            <span>admit<span className="text-violet-600">flow</span></span>
+          </Link>
         </div>
+        <div className="auth-form-wrap">
+          <div className="auth-form-heading">
+            <div className="auth-step">WELCOME BACK</div>
+            <h2>Sign in to your workspace</h2>
+            <p>Enter your details to continue.</p>
+          </div>
+          <form onSubmit={handleSubmit} className="auth-form auth-login-form">
+            <label className="auth-label">Email address
+              <span className="auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@academy.com" /></span>
+            </label>
+            <label className="auth-label">Password
+              <span className="auth-input-wrap"><LockKeyhole size={17} /><input type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" /><button className="auth-reveal" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span>
+            </label>
+            {error && <p role="alert" className="auth-error">{error}</p>}
+            <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={18} /></>}</button>
+          </form>
+          <div className="auth-secure-note"><span><LockKeyhole size={13} /></span> Your workspace is private and secure.</div>
+          <p className="auth-switch">New to admitflow? <Link href="/register">Create an account <ArrowRight size={14} /></Link></p>
+        </div>
+        <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
       </section>
     </main>
   );
