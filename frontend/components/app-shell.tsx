@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   Bell, BookOpen, Building2, ChartNoAxesCombined, ChevronDown,
   GraduationCap, LayoutDashboard, LogOut, Menu, Settings, Users,
-  UsersRound, X, CalendarClock, Sparkles,
+  UsersRound, CalendarClock, Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col bg-[#171936] text-slate-300">
       <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex h-[76px] items-center gap-3 border-b border-white/[.08] px-5">
         <div className="grid size-10 place-items-center rounded-[14px] bg-gradient-to-br from-violet-400 to-indigo-600 text-white shadow-lg shadow-violet-950/30"><GraduationCap size={22} strokeWidth={2.2}/></div>
-        <div><div className="text-[15px] font-bold tracking-tight text-white">admit<span className="text-violet-300">flow</span></div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
+        <div><div className="text-[15px] font-bold tracking-tight text-white">Admissions workspace</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
       </Link>
       <div className="px-3 pt-7">
         <p className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[.17em] text-slate-500">Workspace</p>
