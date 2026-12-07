@@ -8,7 +8,7 @@ import type { Course, Lead, LeadStatus, Member } from "@/lib/types";
 
 const statuses: LeadStatus[] = ["new", "contacted", "interested", "follow_up", "registered", "lost"];
 const labels: Record<LeadStatus, string> = { new: "New inquiry", contacted: "Contacted", interested: "Interested", follow_up: "Follow-up", registered: "Registered", lost: "Lost" };
-const statusClass: Record<LeadStatus, string> = { new: "bg-blue-50 text-blue-700", contacted: "bg-cyan-50 text-cyan-700", interested: "bg-violet-50 text-violet-700", follow_up: "bg-amber-50 text-amber-700", registered: "bg-emerald-50 text-emerald-700", lost: "bg-slate-100 text-slate-600" };
+const statusClass: Record<LeadStatus, string> = { new: "bg-blue-50 text-blue-700", contacted: "bg-cyan-50 text-cyan-700", interested: "bg-blue-50 text-blue-700", follow_up: "bg-amber-50 text-amber-700", registered: "bg-emerald-50 text-emerald-700", lost: "bg-slate-100 text-slate-600" };
 
 export default function LeadsPage() {
   const { institute } = useAuth();
