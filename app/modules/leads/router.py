@@ -1,13 +1,14 @@
 import csv
 import io
 from uuid import UUID
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models import Course, InstituteMembership, Lead, Notification, User
 from app.modules.institutes.dependencies import get_current_membership
 from app.modules.leads.schemas import LEAD_STATUSES, LeadCreate, LeadUpdate, LeadResponse
+from app.services.email import send_transactional_email
 
 router = APIRouter()
 
@@ -30,7 +31,7 @@ def list_leads(status_filter: str | None = Query(default=None, alias="status"), 
     return db.scalars(query.order_by(Lead.created_at.desc()).limit(limit).offset(offset)).all()
 
 @router.post("", response_model=LeadResponse, status_code=status.HTTP_201_CREATED)
-def create_lead(data: LeadCreate, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+def create_lead(data: LeadCreate, background_tasks: BackgroundTasks, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     if data.status not in LEAD_STATUSES:
         raise HTTPException(422, "Invalid lead status")
     _validate_related(db, membership.institute_id, data.course_id, data.assigned_to_id)
@@ -46,6 +47,14 @@ def create_lead(data: LeadCreate, membership: InstituteMembership = Depends(get_
             title="New admission lead assigned",
             body=f"New inquiry from {lead.full_name}.",
         ))
+        assigned_user = db.get(User, lead.assigned_to_id)
+        if assigned_user:
+            background_tasks.add_task(
+                send_transactional_email,
+                assigned_user.email,
+                "A new admission lead was assigned to you",
+                f"A new inquiry from {lead.full_name} has been assigned to you.",
+            )
     db.commit()
     db.refresh(lead)
     return lead
@@ -58,7 +67,7 @@ def get_lead(lead_id: UUID, membership: InstituteMembership = Depends(get_curren
     return lead
 
 @router.patch("/{lead_id}", response_model=LeadResponse)
-def update_lead(lead_id: UUID, data: LeadUpdate, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+def update_lead(lead_id: UUID, data: LeadUpdate, background_tasks: BackgroundTasks, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     lead = db.scalar(select(Lead).where(Lead.id == lead_id, Lead.institute_id == membership.institute_id))
     if lead is None:
         raise HTTPException(404, "Lead not found")
@@ -80,6 +89,14 @@ def update_lead(lead_id: UUID, data: LeadUpdate, membership: InstituteMembership
             title="Admission lead assigned to you",
             body=f"You are now responsible for {lead.full_name}.",
         ))
+        assigned_user = db.get(User, lead.assigned_to_id)
+        if assigned_user:
+            background_tasks.add_task(
+                send_transactional_email,
+                assigned_user.email,
+                "An admission lead was assigned to you",
+                f"You are now responsible for following up with {lead.full_name}.",
+            )
     db.commit()
     db.refresh(lead)
     return lead

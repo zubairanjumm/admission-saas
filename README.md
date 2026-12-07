@@ -100,7 +100,7 @@ Follow-ups are linked to a lead and assigned to an existing workspace member.
 - GET /api/v1/notifications
 - PATCH /api/v1/notifications/{notification_id}/read
 
-Notifications are scoped to the current user and workspace. Email delivery and automated reminder scheduling are future work.
+Notifications are scoped to the current user and workspace. Optional Resend emails can notify staff when leads or follow-ups are assigned; password recovery and scheduled email reminders are still future work.
 
 ## Analytics
 

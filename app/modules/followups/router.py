@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models import FollowUp, InstituteMembership, Lead, Notification, User
 from app.modules.institutes.dependencies import get_current_membership
 from app.modules.followups.schemas import FollowUpCreate, FollowUpUpdate, FollowUpResponse
+from app.services.email import send_transactional_email
 
 router = APIRouter()
 
@@ -25,7 +26,7 @@ def list_followups(completed: bool | None = None, overdue_only: bool = False, li
     return db.scalars(query.order_by(FollowUp.due_at).limit(limit).offset(offset)).all()
 
 @router.post("", response_model=FollowUpResponse, status_code=status.HTTP_201_CREATED)
-def create_followup(data: FollowUpCreate, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+def create_followup(data: FollowUpCreate, background_tasks: BackgroundTasks, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     lead = db.scalar(select(Lead).where(Lead.id == data.lead_id, Lead.institute_id == membership.institute_id))
     if lead is None:
         raise HTTPException(404, "Lead not found in this workspace")
@@ -38,12 +39,20 @@ def create_followup(data: FollowUpCreate, membership: InstituteMembership = Depe
         title="New follow-up assigned",
         body=f"{data.title} — due {data.due_at.isoformat()}",
     ))
+    assigned_user = db.get(User, data.assigned_to_id)
+    if assigned_user:
+        background_tasks.add_task(
+            send_transactional_email,
+            assigned_user.email,
+            "A follow-up was assigned to you",
+            f"{data.title} is due at {data.due_at.isoformat()}.",
+        )
     db.commit()
     db.refresh(followup)
     return followup
 
 @router.patch("/{followup_id}", response_model=FollowUpResponse)
-def update_followup(followup_id: UUID, data: FollowUpUpdate, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
+def update_followup(followup_id: UUID, data: FollowUpUpdate, background_tasks: BackgroundTasks, membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     followup = db.scalar(select(FollowUp).where(FollowUp.id == followup_id, FollowUp.institute_id == membership.institute_id))
     if followup is None:
         raise HTTPException(404, "Follow-up not found")
@@ -72,6 +81,14 @@ def update_followup(followup_id: UUID, data: FollowUpUpdate, membership: Institu
             title="Follow-up reassigned",
             body=f"{followup.title} has been assigned to you.",
         ))
+        assigned_user = db.get(User, followup.assigned_to_id)
+        if assigned_user:
+            background_tasks.add_task(
+                send_transactional_email,
+                assigned_user.email,
+                "A follow-up was reassigned to you",
+                f"{followup.title} has been assigned to you.",
+            )
     db.commit()
     db.refresh(followup)
     return followup

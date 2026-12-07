@@ -22,7 +22,7 @@ Required setup:
 5. Send a test message, verify delivery and bounce handling, then enable password reset/invites.
 6. Add unsubscribe and notification-preference handling for non-essential messages.
 
-No API key or verified sending domain is committed to this repository. Email delivery, password reset, and scheduled email reminders are not yet implemented.
+No API key or verified sending domain is committed to this repository. Optional Resend delivery is now wired for lead and follow-up assignment notifications. Configure RESEND_API_KEY and EMAIL_FROM in the backend environment after verifying the sender domain. Password reset, email verification, workspace invitations, and scheduled reminders are still not implemented.
 
 ## 2. WhatsApp — after pilot validation
 

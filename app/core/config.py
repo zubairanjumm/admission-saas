@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     COOKIE_SECURE: bool = True
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
+    RESEND_API_KEY: str | None = None
+    EMAIL_FROM: str | None = None
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
