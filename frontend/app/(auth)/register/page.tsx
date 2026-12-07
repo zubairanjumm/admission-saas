@@ -77,7 +77,7 @@ export default function RegisterPage() {
           <div className="auth-preview-bars">
             {[42, 64, 48, 78, 58, 91, 70, 100, 76, 88, 61, 95].map((height, index) => <span key={index} style={{ height: height + "%" }} />)}
           </div>
-          <div className="auth-preview-footer"><span><i className="preview-dot violet" /> New inquiries</span><span><i className="preview-dot mint" /> Enrollments</span><span>Live preview</span></div>
+          <div className="auth-preview-footer"><span><i className="preview-dot blue" /> New inquiries</span><span><i className="preview-dot mint" /> Enrollments</span><span>Live preview</span></div>
         </div>
         <div className="auth-story-foot">A more thoughtful way to run admissions.</div>
         <div className="auth-orb auth-orb-one" /><div className="auth-orb auth-orb-two" />
