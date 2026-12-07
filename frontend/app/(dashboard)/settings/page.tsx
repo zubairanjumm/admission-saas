@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth-provider";
 import type { Institute } from "@/lib/types";
 
 export default function SettingsPage() {
-  const { institute, selectInstitute } = useAuth();
+  const { institute, refresh } = useAuth();
   const [name, setName] = useState(institute?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -22,7 +22,7 @@ export default function SettingsPage() {
       const updated = await apiFetch<Institute & { created_at: string }>("/institutes/current", {
         method: "PATCH", body: JSON.stringify({ name }),
       });
-      selectInstitute(updated.institute_id);
+      await refresh();
       setMessage("Workspace name updated.");
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to update workspace."); }
     finally { setSaving(false); }
