@@ -34,7 +34,7 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers,
-      credentials: "same-origin",
+      credentials: "include",
       cache: "no-store",
     });
   } catch {

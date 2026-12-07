@@ -44,7 +44,7 @@ uv run uvicorn app.main:app --reload
 - POST /api/v1/auth/login
 - GET /api/v1/auth/me
 
-Registration creates a user, an institute workspace, and an owner membership. Passwords are stored as Argon2 hashes. Login returns a bearer access token.
+Registration creates a user, an institute workspace, and an owner membership. Passwords are stored as Argon2 hashes. Browser login creates an HttpOnly session cookie; the access token is not returned to JavaScript.
 
 ## Workspace and tenant isolation
 
@@ -156,7 +156,7 @@ npm run build
 
 The current frontend includes account registration/login, a workspace dashboard, leads, courses, follow-ups, analytics, team, notifications and basic workspace settings. Team members must already have accounts; email invitations are not implemented yet.
 
-Browser authentication now uses HttpOnly session cookies (not localStorage), CSRF validation for cookie-authenticated mutations, same-origin API rewrites, strict origin checks, and baseline security headers. Bearer authentication remains available for trusted API clients. Production still requires a unique secret, HTTPS cookies, exact production origins, rate limiting, verified email/password recovery, backups, monitoring, and a reviewed deployment configuration.
+Browser authentication now uses HttpOnly session cookies (not localStorage), CSRF validation for cookie-authenticated mutations, strict origin checks, and baseline security headers. The Cloudflare Pages Function provides the deployed same-origin API proxy. Production still requires a unique secret, HTTPS cookies, exact production origins, distributed rate limiting, verified email/password recovery, backups, monitoring, and a reviewed deployment configuration.
 
 
 ## Production readiness and integrations
