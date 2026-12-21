@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col bg-[#101f3e] text-slate-300">
       <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex h-[76px] items-center gap-3 border-b border-white/[.08] px-5">
-        <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo dashboard-logo" />
+        <span className="cp-mark cp-dash-mark"><span /></span>
         <div><div className="text-[15px] font-bold tracking-tight text-white">Classpath</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
       </Link>
       <div className="px-3 pt-7">
