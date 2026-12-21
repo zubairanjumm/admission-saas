@@ -23,7 +23,7 @@ export default function HomePage() {
   return (
     <main className="cp-site">
       <header className="cp-nav">
-        <Link href="/" className="cp-brand"><span className="cp-mark"><span /></span><span>classpath</span></Link>
+        <Link href="/" className="cp-brand"><span>classpath</span></Link>
         <nav className="cp-nav-links"><a href="#product">Product</a><a href="#workflow">How it works</a><a href="#features">Features</a></nav>
         <div className="cp-nav-actions"><Link href="/login" className="cp-login">Log in</Link><Link href="/register" className="cp-nav-cta">Get started <ArrowUpRight size={15}/></Link></div>
       </header>
@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="cp-floating-chip cp-chip-top"><span className="cp-chip-icon"><MessageCircle size={15}/></span><span><b>New inquiry</b><small>Website form · just now</small></span><i/></div>
           <div className="cp-dashboard">
             <div className="cp-dash-sidebar">
-              <div className="cp-dash-brand"><span className="cp-mark cp-mark-mini"><span/></span> classpath</div>
+              <div className="cp-dash-brand"> classpath</div>
               <div className="cp-dash-label">WORKSPACE</div>
               <div className="cp-dash-nav active"><LayoutDashboard size={14}/> Overview</div>
               <div className="cp-dash-nav"><Users size={14}/> Leads <b>24</b></div>
