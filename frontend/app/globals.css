@@ -505,3 +505,7 @@ html.dark .app-shell-root nav.fixed a.text-blue-700 { color:#9cc5ff !important; 
 .auth-terms { color:#99a4b5; }
 .auth-error { border-radius:9px; }
 @media(max-width:760px){.auth-story{min-height:360px!important;padding:26px 24px 28px!important}.auth-story-content{margin-top:42px!important}.auth-story h1{font-size:43px!important}.auth-quote-card{display:none!important}.auth-preview{max-width:380px;margin-top:25px!important}.auth-form-side{padding:32px 22px!important}.auth-form-wrap{max-width:440px!important}.auth-mobile-brand{margin-bottom:24px!important}}
+
+/* The brand is now a clean wordmark; remove the old decorative monogram everywhere. */
+.cp-mark,.cp-auth-mark,.cp-dash-mark { display:none !important; }
+.cp-brand { gap:0 !important; }
