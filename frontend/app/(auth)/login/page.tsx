@@ -37,7 +37,7 @@ export default function LoginPage() {
     <main className="auth-page min-h-screen">
       <section className="auth-story auth-story-login">
         <Link href="/login" className="auth-brand">
-          <span className="cp-mark cp-auth-mark"><span /></span>
+          
           <span>Classpath</span>
         </Link>
         <div className="auth-story-content">
@@ -56,7 +56,7 @@ export default function LoginPage() {
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
-            <span className="cp-mark cp-auth-mark"><span /></span>
+            
             <span>Classpath</span>
           </Link>
         </div>
