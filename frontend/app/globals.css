@@ -539,3 +539,77 @@ html.dark .app-shell-root nav.fixed a.text-blue-700 { color:#9cc5ff !important; 
 @keyframes cp-chip-float { 0%,100% { translate:0 0; } 50% { translate:0 -11px; } }
 @media (prefers-reduced-motion:reduce) { .cp-chip-top,.cp-chip-bottom { animation:none!important; } .cp-dashboard { animation:none!important; } }
 @media(max-width:760px) { .cp-dashboard { transform:rotateY(-4deg) rotateX(2deg)!important; } .cp-floating-chip { transform:scale(.88)!important; } }
+
+
+/* Classpath UI refresh — consistent product surfaces, clearer hierarchy and responsive polish */
+:root { --cp-ink:#12233f; --cp-muted:#73839b; --cp-line:#e5ebf4; --cp-blue:#2459b8; --cp-canvas:#f4f7fc; }
+body { background:var(--cp-canvas); color:var(--cp-ink); letter-spacing:-.08px; }
+::selection { background:#cfe0ff; color:#153b78; }
+.surface { border:1px solid var(--cp-line); border-radius:18px; background:linear-gradient(145deg,#fff,#fbfdff); box-shadow:0 2px 5px #152b4b05,0 12px 32px #152b4b08; transition:border-color .2s,box-shadow .25s,transform .25s; }
+.surface:hover { border-color:#d2def0; box-shadow:0 16px 38px #18345c10; }
+.field { border-color:#dfe7f1; border-radius:12px; background:#fbfcff; transition:all .2s; }
+.field:focus { border-color:#6e96df; background:#fff; box-shadow:0 0 0 4px #3472d51a; }
+.btn-primary,.btn-secondary { min-height:44px; border-radius:12px; font-size:12px; font-weight:700; }
+.btn-primary { background:linear-gradient(120deg,#1d56ad,#3979d5); box-shadow:0 7px 16px #2459b82b,inset 0 1px 0 #ffffff55; }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 11px 22px #2459b83b; }
+.btn-secondary { border-color:#dce5f0; background:#fff; }
+.theme-toggle { display:grid; width:38px; height:38px; place-items:center; border:1px solid #e5ebf4; border-radius:12px; background:#fff; color:#536783; transition:all .2s; }
+.theme-toggle:hover { transform:translateY(-2px); border-color:#b9cbed; color:#2459b8; box-shadow:0 7px 16px #18345c10; }
+.app-shell-root { background:radial-gradient(ellipse at 75% 0%,#eaf1fc 0,transparent 34%),#f4f7fc!important; }
+.dashboard-header { border-color:#e4eaf3!important; background:#ffffffd9!important; box-shadow:0 5px 20px #17345a06; }
+.app-shell-root main { animation:cp-content-enter .38s ease both; }
+.app-shell-root .surface { backdrop-filter:blur(8px); }
+.app-shell-root h1,.app-shell-root h2 { letter-spacing:-.55px; }
+.app-shell-root table { border-collapse:separate; border-spacing:0; }
+.app-shell-root th { color:#7889a1; font-size:10px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; }
+.app-shell-root input,.app-shell-root select,.app-shell-root textarea { border-radius:11px; }
+.app-shell-root button:not(.theme-toggle) { transition:transform .18s,box-shadow .18s,background-color .18s,border-color .18s; }
+.app-shell-root button:active { transform:translateY(1px); }
+.cp-site { overflow:hidden; background:#fbfcff; }
+.cp-nav { border-bottom:1px solid #e9eef6; background:#ffffffd9; backdrop-filter:blur(18px); }
+.cp-hero { min-height:720px; }
+.cp-hero-copy h1 { letter-spacing:-4.2px; }
+.cp-eyebrow { border:1px solid #dce6f4; border-radius:999px; background:#fff; box-shadow:0 5px 15px #1d3b6509; }
+.cp-dashboard { border:1px solid #dce5f2; }
+.cp-feature { border:1px solid #e5ebf4; border-radius:20px; background:linear-gradient(145deg,#fff,#f9fbff); }
+.cp-feature p,.cp-section-intro p,.cp-workflow-copy p { color:#73839b; }
+.cp-bottom-cta { border:1px solid #dce6f5; border-radius:24px; }
+.cp-footer { border-top:1px solid #e8edf5; }
+.auth-form-side { background:radial-gradient(ellipse at 95% 5%,#edf4ff 0,transparent 38%),#fff; }
+.auth-input-wrap { min-height:52px; border-radius:12px!important; }
+.auth-submit { min-height:52px; border-radius:12px!important; background:linear-gradient(110deg,#174ea6,#3678d2)!important; }
+.auth-mobile-brand .cp-mark { display:grid; }
+@keyframes cp-content-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+html.dark { color-scheme:dark; --background:#0b1424; --foreground:#e8eef8; --surface:#111f33; --border:#26364d; --muted:#91a1b8; }
+html.dark body,html.dark .app-shell-root { background:#0b1424!important; color:#e8eef8; }
+html.dark .dashboard-header { border-color:#26364d!important; background:#101d30eF!important; }
+html.dark .app-shell-root .surface { border-color:#26364d; background:linear-gradient(145deg,#14243a,#101c2e); color:#e8eef8; box-shadow:0 12px 30px #00000020; }
+html.dark .app-shell-root .text-\[\#202341\],html.dark .app-shell-root .text-slate-800,html.dark .app-shell-root .text-slate-700 { color:#e5edf9!important; }
+html.dark .app-shell-root .text-slate-600,html.dark .app-shell-root .text-slate-500,html.dark .app-shell-root .text-slate-400 { color:#9aabc2!important; }
+html.dark .app-shell-root .bg-white,html.dark .app-shell-root .bg-slate-50 { background:#14243a!important; }
+html.dark .app-shell-root .border-slate-100,html.dark .app-shell-root .border-\[\#e9eaf2\] { border-color:#26364d!important; }
+html.dark .app-shell-root input,html.dark .app-shell-root select,html.dark .app-shell-root textarea { border-color:#30435e; background:#101d30; color:#e8eef8; }
+html.dark .theme-toggle { border-color:#30435e; background:#172840; color:#f6d47a; }
+html.dark .table-row { border-color:#26364d; }
+html.dark .auth-form-side { background:#0d192b; }
+html.dark .auth-form-heading h2 { color:#e8eef8; }
+html.dark .auth-form-heading p,html.dark .auth-label { color:#aab8cc; }
+html.dark .auth-input-wrap { border-color:#30435e!important; background:#122239!important; }
+html.dark .auth-input-wrap input { color:#f0f5ff!important; }
+@media(max-width:760px) {
+ .cp-nav { padding:0 20px!important; }
+ .cp-nav-links { display:none!important; }
+ .cp-hero { min-height:auto!important; padding:62px 22px 82px!important; }
+ .cp-hero-copy h1 { font-size:clamp(42px,12vw,62px)!important; letter-spacing:-2.8px!important; }
+ .cp-visual { margin:42px -12px 0!important; }
+ .cp-dashboard { transform:none!important; }
+ .cp-floating-chip { display:none!important; }
+ .cp-audience { padding:28px 20px!important; }
+ .cp-section { padding:76px 22px!important; }
+ .cp-feature-grid { grid-template-columns:1fr!important; }
+ .cp-workflow-inner { padding:70px 22px!important; }
+ .cp-bottom-cta { margin:0 18px 60px!important; }
+ .cp-footer { padding:28px 22px!important; }
+}
+@media(prefers-reduced-motion:reduce) { .app-shell-root main { animation:none!important; } .surface,.btn-primary,.theme-toggle { transition:none!important; } }
