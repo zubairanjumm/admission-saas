@@ -86,8 +86,7 @@ export default function RegisterPage() {
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
-            
-            <span>Classpath</span>
+            <span className="cp-mark cp-auth-mark"><span /></span><span>Classpath</span>
           </Link>
         </div>
         <div className="auth-form-wrap auth-form-wrap-register">
