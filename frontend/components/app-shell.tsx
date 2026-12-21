@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col bg-[#101f3e] text-slate-300">
       <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex h-[76px] items-center gap-3 border-b border-white/[.08] px-5">
         
-        <div><div className="text-[15px] font-bold tracking-tight text-white">Classpath</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
+        <span className="cp-mark cp-auth-mark"><span /></span><div><div className="text-[15px] font-bold tracking-tight text-white">Classpath</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
       </Link>
       <div className="px-3 pt-7">
         <p className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[.17em] text-slate-500">Workspace</p>
