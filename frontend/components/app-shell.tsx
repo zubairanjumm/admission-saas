@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Bell, BookOpen, Building2, ChartNoAxesCombined, ChevronDown,
-  GraduationCap, LayoutDashboard, LogOut, Menu, Settings, Users,
+  LayoutDashboard, LogOut, Menu, Settings, Users,
   UsersRound, CalendarClock, Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -31,8 +31,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col bg-[#101f3e] text-slate-300">
       <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex h-[76px] items-center gap-3 border-b border-white/[.08] px-5">
-        <div className="grid size-10 place-items-center rounded-[14px] bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-lg shadow-blue-950/30"><GraduationCap size={22} strokeWidth={2.2}/></div>
-        <div><div className="text-[15px] font-bold tracking-tight text-white">Enrollio</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
+        <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo dashboard-logo" />
+        <div><div className="text-[15px] font-bold tracking-tight text-white">Classpath</div><div className="mt-0.5 text-[9px] font-semibold tracking-[.15em] text-slate-500">ADMISSIONS PLATFORM</div></div>
       </Link>
       <div className="px-3 pt-7">
         <p className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[.17em] text-slate-500">Workspace</p>
