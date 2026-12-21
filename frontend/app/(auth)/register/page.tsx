@@ -57,7 +57,7 @@ export default function RegisterPage() {
       <section className="auth-story auth-story-register">
         <Link href="/login" className="auth-brand">
           <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
-          <span>Admissions workspace</span>
+          <span>Enrollio</span>
         </Link>
 
         <div className="auth-story-content">
@@ -87,7 +87,7 @@ export default function RegisterPage() {
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
             <span className="auth-brand-mark"><GraduationCap size={21} /></span>
-            <span>Admissions workspace</span>
+            <span>Enrollio</span>
           </Link>
         </div>
         <div className="auth-form-wrap auth-form-wrap-register">
@@ -117,7 +117,7 @@ export default function RegisterPage() {
           <div className="auth-terms">By creating an account, you agree to use this service responsibly. Your workspace starts private.</div>
           <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
         </div>
-        <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
+        <div className="auth-mobile-foot">Your admissions, thoughtfully organized.</div>
       </section>
     </main>
   );

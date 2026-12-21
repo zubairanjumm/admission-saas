@@ -3,8 +3,9 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
 
 export const metadata: Metadata = {
-  title: "Admission workspace",
-  description: "A simple workspace to manage prospective students, follow-ups and enrollments.",
+  applicationName: "Enrollio",
+  title: "Enrollio — Admissions workspace",
+  description: "Turn more inquiries into enrollments. Manage prospective students, follow-ups and admissions in one clear workspace.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

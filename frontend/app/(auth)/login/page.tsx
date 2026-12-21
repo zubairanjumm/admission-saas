@@ -38,7 +38,7 @@ export default function LoginPage() {
       <section className="auth-story auth-story-login">
         <Link href="/login" className="auth-brand">
           <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
-          <span>Admissions workspace</span>
+          <span>Enrollio</span>
         </Link>
         <div className="auth-story-content">
           <div className="auth-eyebrow"><Sparkles size={14} /> YOUR ADMISSIONS, IN SYNC</div>
@@ -48,7 +48,7 @@ export default function LoginPage() {
             {["Know who needs a follow-up", "Keep your team moving together", "See progress without the spreadsheets"].map((item) => <div key={item} className="auth-benefit"><span><Check size={14} /></span>{item}</div>)}
           </div>
         </div>
-        <div className="auth-quote-card"><span>“</span><p>Less chasing details. More time helping students take their next step.</p><small>THE ADMITFLOW APPROACH</small></div>
+        <div className="auth-quote-card"><span>“</span><p>Less chasing details. More time helping students take their next step.</p><small>THE ENROLLIO APPROACH</small></div>
         <div className="auth-story-foot">A more thoughtful way to run admissions.</div>
         <div className="auth-orb auth-orb-one" /><div className="auth-orb auth-orb-two" />
       </section>
@@ -57,7 +57,7 @@ export default function LoginPage() {
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
             <span className="auth-brand-mark"><GraduationCap size={21} /></span>
-            <span>Admissions workspace</span>
+            <span>Enrollio</span>
           </Link>
         </div>
         <div className="auth-form-wrap">
@@ -79,7 +79,7 @@ export default function LoginPage() {
           <div className="auth-secure-note"><span><LockKeyhole size={13} /></span> Your workspace is private and secure.</div>
           <p className="auth-switch">New here? <Link href="/register">Create an account <ArrowRight size={14} /></Link></p>
         </div>
-        <div className="auth-mobile-foot">Admissions, thoughtfully organized.</div>
+        <div className="auth-mobile-foot">Your admissions, thoughtfully organized.</div>
       </section>
     </main>
   );
