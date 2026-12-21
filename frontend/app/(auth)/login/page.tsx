@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Eye, EyeOff, GraduationCap, LoaderCircle, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
 export default function LoginPage() {
@@ -37,8 +37,8 @@ export default function LoginPage() {
     <main className="auth-page min-h-screen">
       <section className="auth-story auth-story-login">
         <Link href="/login" className="auth-brand">
-          <span className="auth-brand-mark"><GraduationCap size={22} strokeWidth={2.2} /></span>
-          <span>Enrollio</span>
+          <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo auth-logo" />
+          <span>Classpath</span>
         </Link>
         <div className="auth-story-content">
           <div className="auth-eyebrow"><Sparkles size={14} /> YOUR ADMISSIONS, IN SYNC</div>
@@ -48,7 +48,7 @@ export default function LoginPage() {
             {["Know who needs a follow-up", "Keep your team moving together", "See progress without the spreadsheets"].map((item) => <div key={item} className="auth-benefit"><span><Check size={14} /></span>{item}</div>)}
           </div>
         </div>
-        <div className="auth-quote-card"><span>“</span><p>Less chasing details. More time helping students take their next step.</p><small>THE ENROLLIO APPROACH</small></div>
+        <div className="auth-quote-card"><span>“</span><p>Less chasing details. More time helping students take their next step.</p><small>THE CLASSPATH APPROACH</small></div>
         <div className="auth-story-foot">A more thoughtful way to run admissions.</div>
         <div className="auth-orb auth-orb-one" /><div className="auth-orb auth-orb-two" />
       </section>
@@ -56,8 +56,8 @@ export default function LoginPage() {
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
-            <span className="auth-brand-mark"><GraduationCap size={21} /></span>
-            <span>Enrollio</span>
+            <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo auth-logo" />
+            <span>Classpath</span>
           </Link>
         </div>
         <div className="auth-form-wrap">
