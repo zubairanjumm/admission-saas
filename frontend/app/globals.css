@@ -336,3 +336,12 @@ html.dark .app-shell-root nav.fixed a.text-blue-700 { color:#9cc5ff !important; 
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Classpath brand assets */
+.classpath-logo { display:block; width:38px; height:38px; flex:0 0 38px; object-fit:contain; border-radius:10px; background:#f3f3f5; }
+.classpath-logo-small { display:block; width:25px; height:25px; flex:0 0 25px; object-fit:contain; border-radius:7px; background:#f3f3f5; }
+.auth-logo { width:42px; height:42px; border:1px solid rgb(255 255 255 / 18%); border-radius:12px; }
+.auth-brand-dark .auth-logo { border-color:#e6eaf2; }
+.dashboard-logo { width:40px; height:40px; flex:0 0 40px; border-radius:12px; }
+@media (max-width:640px) { .classpath-logo { width:34px; height:34px; flex-basis:34px; } .dashboard-logo { width:40px; height:40px; flex-basis:40px; } }
