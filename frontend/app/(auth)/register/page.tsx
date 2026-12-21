@@ -56,7 +56,7 @@ export default function RegisterPage() {
     <main className="auth-page min-h-screen">
       <section className="auth-story auth-story-register">
         <Link href="/login" className="auth-brand">
-          <span className="cp-mark cp-auth-mark"><span /></span>
+          
           <span>Classpath</span>
         </Link>
 
@@ -86,7 +86,7 @@ export default function RegisterPage() {
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
-            <span className="cp-mark cp-auth-mark"><span /></span>
+            
             <span>Classpath</span>
           </Link>
         </div>
