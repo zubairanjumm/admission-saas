@@ -56,7 +56,7 @@ export default function RegisterPage() {
     <main className="auth-page min-h-screen">
       <section className="auth-story auth-story-register">
         <Link href="/login" className="auth-brand">
-          <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo auth-logo" />
+          <span className="cp-mark cp-auth-mark"><span /></span>
           <span>Classpath</span>
         </Link>
 
@@ -86,7 +86,7 @@ export default function RegisterPage() {
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
           <Link href="/login" className="auth-brand auth-brand-dark">
-            <img src="https://imgs.search.brave.com/FdBothJwyMBhVtoiGNL4Uea-7Pw_3LOPos3e_cnm2cw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzAxLzQ0LzUwLzM2/LzM2MF9GXzE0NDUwMzY5N19lckZUZ0lX/YzhQbklvREliRTFr/UVJmZHdjdDJobTU0/Ry5qcGc" alt="Classpath logo" className="classpath-logo auth-logo" />
+            <span className="cp-mark cp-auth-mark"><span /></span>
             <span>Classpath</span>
           </Link>
         </div>
