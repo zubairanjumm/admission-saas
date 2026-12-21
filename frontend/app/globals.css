@@ -506,6 +506,36 @@ html.dark .app-shell-root nav.fixed a.text-blue-700 { color:#9cc5ff !important; 
 .auth-error { border-radius:9px; }
 @media(max-width:760px){.auth-story{min-height:360px!important;padding:26px 24px 28px!important}.auth-story-content{margin-top:42px!important}.auth-story h1{font-size:43px!important}.auth-quote-card{display:none!important}.auth-preview{max-width:380px;margin-top:25px!important}.auth-form-side{padding:32px 22px!important}.auth-form-wrap{max-width:440px!important}.auth-mobile-brand{margin-bottom:24px!important}}
 
-/* The brand is now a clean wordmark; remove the old decorative monogram everywhere. */
-.cp-mark,.cp-auth-mark,.cp-dash-mark { display:none !important; }
-.cp-brand { gap:0 !important; }
+
+
+/* Classpath dimensional brand + richer, tactile 3D product presentation */
+.cp-brand { gap:11px !important; }
+.cp-mark { position:relative; display:grid !important; width:36px; height:36px; flex:0 0 36px; place-items:center; overflow:hidden; border:1px solid #ffffff80; border-radius:12px; background:linear-gradient(145deg,#8af0dc 0%,#4f83f5 52%,#7663e9 100%); box-shadow:0 9px 18px #4c72d94a,inset 0 1px 0 #ffffffc9,inset 0 -5px 10px #233b9c35; transform:rotate(-7deg); }
+.cp-mark:before { position:absolute; width:24px; height:13px; border:2px solid #fff; border-radius:50%; content:""; transform:rotate(-42deg); box-shadow:0 1px 2px #203a7a55; }
+.cp-mark:after { position:absolute; width:7px; height:7px; border-radius:50%; background:#fff; content:""; transform:translate(7px,-7px); box-shadow:0 0 9px #fff; }
+.cp-mark > span { position:absolute; width:8px; height:8px; border:2px solid #fff; border-radius:50%; transform:translate(-6px,5px); }
+.cp-mark-mini { width:24px; height:24px; flex-basis:24px; border-radius:8px; }
+.cp-mark-mini:before { width:16px;height:9px;border-width:1.5px; }
+.cp-mark-mini:after { width:5px;height:5px;transform:translate(5px,-5px); }
+.cp-mark-mini > span { width:5px;height:5px;border-width:1px;transform:translate(-4px,4px); }
+.cp-auth-mark { width:39px;height:39px;flex-basis:39px;border-radius:13px; }
+.cp-visual { perspective:1500px; perspective-origin:50% 45%; }
+.cp-dashboard { transform:rotateY(-13deg) rotateX(7deg) rotateZ(-1.5deg); box-shadow:0 55px 100px #142c5940,0 25px 45px #294a7b24,0 5px 12px #15274418,inset 0 1px 0 #fff; transition:transform .65s cubic-bezier(.2,.8,.2,1),box-shadow .65s; }
+.cp-visual:hover .cp-dashboard { transform:rotateY(-5deg) rotateX(2deg) rotateZ(0deg) translateY(-9px); box-shadow:0 68px 120px #142c594b,0 28px 55px #294a7b2b,0 5px 12px #15274418; }
+.cp-dash-sidebar { transform:translateZ(12px); }
+.cp-dash-main { transform:translateZ(5px); }
+.cp-floating-chip { transform:translateZ(70px) rotateY(-5deg); box-shadow:0 22px 45px #1b31572b,0 5px 12px #1b315715; backdrop-filter:blur(18px); }
+.cp-chip-top { animation:cp-chip-float 6s ease-in-out infinite; }
+.cp-chip-bottom { animation:cp-chip-float 7s ease-in-out -2s infinite; }
+.cp-orbit-a { box-shadow:0 0 0 18px #829cf00b,0 0 0 38px #829cf008; }
+.cp-feature { transform-style:preserve-3d; box-shadow:0 12px 25px #20365b0a,0 2px 5px #20365b08; }
+.cp-feature:hover { transform:perspective(850px) rotateX(4deg) rotateY(-3deg) translateY(-9px); box-shadow:0 28px 48px #20365b18,0 8px 14px #20365b0b; }
+.cp-feature-top > span { box-shadow:0 8px 18px #526ee51a,inset 0 1px 0 #fff; transform:translateZ(18px); }
+.cp-bottom-cta { box-shadow:0 35px 75px #294c8215,inset 0 1px 0 #fff; transform:perspective(1200px) rotateX(1deg); }
+.cp-button-primary { box-shadow:0 12px 24px #426de84a,0 3px 7px #426de82e,inset 0 1px 0 #ffffff65; transition:transform .22s,box-shadow .22s; }
+.cp-button-primary:hover { transform:translateY(-3px) scale(1.015);box-shadow:0 19px 32px #426de858,0 5px 10px #426de82e,inset 0 1px 0 #ffffff75; }
+.cp-nav-cta { box-shadow:0 8px 18px #426de82e,inset 0 1px 0 #ffffff66;transition:transform .2s,box-shadow .2s; }
+.cp-nav-cta:hover { transform:translateY(-2px);box-shadow:0 13px 25px #426de844; }
+@keyframes cp-chip-float { 0%,100% { translate:0 0; } 50% { translate:0 -11px; } }
+@media (prefers-reduced-motion:reduce) { .cp-chip-top,.cp-chip-bottom { animation:none!important; } .cp-dashboard { animation:none!important; } }
+@media(max-width:760px) { .cp-dashboard { transform:rotateY(-4deg) rotateX(2deg)!important; } .cp-floating-chip { transform:scale(.88)!important; } }
