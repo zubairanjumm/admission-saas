@@ -38,7 +38,7 @@ export default function LoginPage() {
       <section className="auth-story auth-story-login">
         <Link href="/login" className="auth-brand">
           
-          <span>Classpath</span>
+          <span className="cp-mark cp-auth-mark"><span /></span><span>Classpath</span>
         </Link>
         <div className="auth-story-content">
           <div className="auth-eyebrow"><Sparkles size={14} /> YOUR ADMISSIONS, IN SYNC</div>
