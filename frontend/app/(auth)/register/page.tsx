@@ -57,7 +57,7 @@ export default function RegisterPage() {
       <section className="auth-story auth-story-register">
         <Link href="/login" className="auth-brand">
           
-          <span>Classpath</span>
+          <span className="cp-mark cp-auth-mark"><span /></span><span>Classpath</span>
         </Link>
 
         <div className="auth-story-content">
