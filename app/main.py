@@ -29,6 +29,24 @@ app.add_middleware(
 )
 
 
+def _apply_security_headers(response, request: Request):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cache-Control"] = "no-store"
+    if request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains"
+        )
+    return response
+
+
 @app.middleware("http")
 async def security_middleware(request: Request, call_next):
     origin = request.headers.get("origin")
@@ -37,21 +55,14 @@ async def security_middleware(request: Request, call_next):
         and request.method not in {"GET", "HEAD", "OPTIONS"}
         and origin not in settings.CORS_ORIGINS
     ):
-        return JSONResponse(
+        response = JSONResponse(
             status_code=403,
             content={"detail": "Request origin is not allowed"},
         )
+        return _apply_security_headers(response, request)
 
     response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = (
-        "camera=(), microphone=(), geolocation=()"
-    )
-    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
-    response.headers["Cache-Control"] = "no-store"
-    return response
+    return _apply_security_headers(response, request)
 
 
 app.include_router(api_router, prefix="/api/v1")
