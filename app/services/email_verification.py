@@ -12,6 +12,7 @@ from app.services.email import send_transactional_email
 
 CODE_TTL_MINUTES = 10
 MAX_ATTEMPTS = 5
+RESEND_COOLDOWN_SECONDS = 60
 
 
 def _code_hash(user_id: str, code: str) -> str:
@@ -24,6 +25,12 @@ def issue_email_verification(db: Session, user: User) -> bool:
         return False
 
     now = datetime.now(timezone.utc)
+    existing = db.scalar(
+        select(EmailVerification).where(EmailVerification.user_id == user.id)
+    )
+    if existing and existing.created_at > now - timedelta(seconds=RESEND_COOLDOWN_SECONDS):
+        return False
+
     db.execute(delete(EmailVerification).where(EmailVerification.user_id == user.id))
     code = f"{secrets.randbelow(1_000_000):06d}"
     challenge = EmailVerification(
