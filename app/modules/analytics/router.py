@@ -12,18 +12,44 @@ router = APIRouter()
 @router.get("/summary", response_model=DashboardSummary)
 def dashboard_summary(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
     institute_id = membership.institute_id
-    total = db.scalar(select(func.count(Lead.id)).where(Lead.institute_id == institute_id)) or 0
-    def count_status(value):
-        return db.scalar(select(func.count(Lead.id)).where(Lead.institute_id == institute_id, Lead.status == value)) or 0
-    new = count_status("new")
-    registered = count_status("registered")
-    lost = count_status("lost")
+    # Aggregate all lead metrics in one database round trip instead of six
+    # separate COUNT queries. This is especially important on serverless DBs.
+    lead_counts = db.execute(
+        select(
+            func.count(Lead.id),
+            func.count(Lead.id).filter(Lead.status == "new"),
+            func.count(Lead.id).filter(Lead.status == "registered"),
+            func.count(Lead.id).filter(Lead.status == "lost"),
+        ).where(Lead.institute_id == institute_id)
+    ).one()
+    total, new, registered, lost = (int(value or 0) for value in lead_counts)
     active = total - registered - lost
+
     now = datetime.now(timezone.utc)
-    overdue = db.scalar(select(func.count(FollowUp.id)).where(FollowUp.institute_id == institute_id, FollowUp.is_completed.is_(False), FollowUp.due_at < now)) or 0
-    upcoming = db.scalar(select(func.count(FollowUp.id)).where(FollowUp.institute_id == institute_id, FollowUp.is_completed.is_(False), FollowUp.due_at >= now, FollowUp.due_at <= now + timedelta(days=7))) or 0
+    followup_counts = db.execute(
+        select(
+            func.count(FollowUp.id).filter(
+                FollowUp.is_completed.is_(False), FollowUp.due_at < now
+            ),
+            func.count(FollowUp.id).filter(
+                FollowUp.is_completed.is_(False),
+                FollowUp.due_at >= now,
+                FollowUp.due_at <= now + timedelta(days=7),
+            ),
+        ).where(FollowUp.institute_id == institute_id)
+    ).one()
+    overdue, upcoming = (int(value or 0) for value in followup_counts)
     conversion = round((registered / total) * 100, 2) if total else 0.0
-    return DashboardSummary(total_leads=total, new_leads=new, active_leads=active, registered_leads=registered, lost_leads=lost, overdue_followups=overdue, upcoming_followups=upcoming, conversion_rate=conversion)
+    return DashboardSummary(
+        total_leads=total,
+        new_leads=new,
+        active_leads=active,
+        registered_leads=registered,
+        lost_leads=lost,
+        overdue_followups=overdue,
+        upcoming_followups=upcoming,
+        conversion_rate=conversion,
+    )
 
 @router.get("/lead-sources")
 def lead_sources(membership: InstituteMembership = Depends(get_current_membership), db: Session = Depends(get_db)):
