@@ -32,18 +32,12 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_email_verifications_user_id"),
-        "email_verifications",
-        ["user_id"],
-        unique=False,
+        sa.UniqueConstraint("user_id", name="uq_email_verifications_user_id"),
     )
     op.alter_column("users", "is_email_verified", server_default=None)
     op.alter_column("email_verifications", "attempts", server_default=None)
 
 
 def downgrade() -> None:
-    op.drop_index(op.f("ix_email_verifications_user_id"), table_name="email_verifications")
     op.drop_table("email_verifications")
     op.drop_column("users", "is_email_verified")
