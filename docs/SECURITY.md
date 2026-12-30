@@ -13,6 +13,9 @@
 - The Next.js frontend proxies /api/v1 through a same-origin rewrite, avoiding cross-site session cookies.
 - Bearer-token authentication remains available for trusted API clients.
 - Existing workspace/tenant authorization checks and cross-workspace tests remain in place.
+- Lead CSV exports neutralize spreadsheet formula prefixes in untrusted cell values.
+- `/health/ready` checks database connectivity and returns HTTP 503 when the database is unavailable.
+- Optional Upstash Redis REST integration provides atomic shared rate-limit counters; hosted environments must configure it.
 
 ## Required production environment
 
