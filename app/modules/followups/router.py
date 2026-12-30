@@ -68,8 +68,16 @@ def update_followup(followup_id: UUID, data: FollowUpUpdate, background_tasks: B
     if "is_completed" in values and values["is_completed"] is None:
         raise HTTPException(422, "is_completed cannot be null")
     previous_assignee = followup.assigned_to_id
+    reminder_schedule_changed = (
+        "due_at" in values
+        or "assigned_to_id" in values
+        or values.get("is_completed") is False
+    )
     for key, value in values.items():
         setattr(followup, key, value)
+    if reminder_schedule_changed:
+        followup.due_reminder_sent_at = None
+        followup.overdue_reminder_sent_at = None
     if values.get("is_completed") is True:
         followup.completed_at = datetime.now(timezone.utc)
     elif values.get("is_completed") is False:
