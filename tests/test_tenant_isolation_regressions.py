@@ -56,7 +56,7 @@ def create_workspace(client: TestClient, email: str) -> tuple[dict, str]:
     workspaces = client.get("/api/v1/institutes", headers=headers)
     institute_id = workspaces.json()[0]["institute_id"]
     headers["X-Institute-ID"] = institute_id
-    return headers, institute_id
+    return headers, profile.json()["id"]
 
 
 def test_other_workspace_cannot_read_update_or_delete_leads(client):
@@ -88,7 +88,7 @@ def test_other_workspace_cannot_read_update_or_delete_leads(client):
 
 
 def test_other_workspace_cannot_update_followups_or_use_foreign_course(client):
-    owner_headers, _ = create_workspace(client, "followup-a@example.com")
+    owner_headers, owner_user_id = create_workspace(client, "followup-a@example.com")
     other_headers, _ = create_workspace(client, "followup-b@example.com")
 
     course = client.post(
@@ -110,25 +110,11 @@ def test_other_workspace_cannot_update_followups_or_use_foreign_course(client):
         headers=owner_headers,
         json={
             "lead_id": lead.json()["id"],
-            "assigned_to_id": owner_headers["Authorization"].removeprefix("Bearer "),
+            "assigned_to_id": owner_user_id,
             "title": "Call the student",
             "due_at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
         },
     )
-    # The API expects a user UUID, not an access token. Resolve the owner from
-    # the authenticated profile and create the follow-up with that ID.
-    if followup.status_code == 422:
-        profile = client.get("/api/v1/auth/me", headers=owner_headers)
-        followup = client.post(
-            "/api/v1/followups",
-            headers=owner_headers,
-            json={
-                "lead_id": lead.json()["id"],
-                "assigned_to_id": profile.json()["id"],
-                "title": "Call the student",
-                "due_at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
-            },
-        )
     assert followup.status_code == 201
 
     assert client.patch(
