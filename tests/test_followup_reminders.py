@@ -14,7 +14,7 @@ from app.main import app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     reset_rate_limit_state()
     engine = create_engine(
         "sqlite://",
@@ -31,6 +31,12 @@ def client():
         finally:
             db.close()
 
+    def test_email_delivery(db, user):
+        user.is_email_verified = True
+        db.commit()
+        return True
+
+    monkeypatch.setattr("app.modules.auth.router.issue_email_verification", test_email_delivery)
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
@@ -50,6 +56,11 @@ def register_workspace(client: TestClient):
         },
     )
     assert response.status_code == 201
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "reminder-owner@example.com", "password": "secure-password-123"},
+    )
+    assert login.status_code == 200
     profile = client.get("/api/v1/auth/me").json()
     token = create_access_token(profile["id"])
     headers = {"Authorization": f"Bearer {token}"}
