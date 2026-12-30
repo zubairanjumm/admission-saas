@@ -205,3 +205,11 @@ def test_csv_export_neutralizes_spreadsheet_formulas(client):
     assert rows[1][1] == "'+malicious@example.com"
     assert rows[1][2] == "'@SUM(1,1)"
     assert rows[1][5] == "'\t=2+2"
+
+
+
+def test_readiness_endpoint_checks_database(client):
+    response = client.get("/health/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "ok"}
