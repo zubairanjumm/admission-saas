@@ -15,7 +15,7 @@ from app.main import app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     reset_rate_limit_state()
     engine = create_engine(
         "sqlite://",
@@ -32,6 +32,13 @@ def client():
         finally:
             db.close()
 
+    def test_email_delivery(db, user):
+        # These workflow tests exercise the downstream app, not the mail provider.
+        user.is_email_verified = True
+        db.commit()
+        return True
+
+    monkeypatch.setattr("app.modules.auth.router.issue_email_verification", test_email_delivery)
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
@@ -51,8 +58,14 @@ def register(client, email):
         },
     )
     assert response.status_code == 201
-    assert response.json() == {"authenticated": True}
-    assert "httponly" in response.headers["set-cookie"].lower()
+    assert response.json() == {"message": "Verification code sent"}
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "secure-password-123"},
+    )
+    assert login.status_code == 200
+    assert "httponly" in login.headers["set-cookie"].lower()
 
     profile = client.get("/api/v1/auth/me")
     assert profile.status_code == 200
@@ -65,7 +78,7 @@ def register(client, email):
     return headers, institute_id
 
 
-def test_registration_creates_http_only_cookie_session(client):
+def test_registration_requires_email_verification_before_session(client):
     response = client.post(
         "/api/v1/auth/register",
         json={
@@ -76,9 +89,16 @@ def test_registration_creates_http_only_cookie_session(client):
         },
     )
     assert response.status_code == 201
-    assert response.json() == {"authenticated": True}
-    assert "access_token=" in response.headers["set-cookie"]
-    assert "httponly" in response.headers["set-cookie"].lower()
+    assert response.json() == {"message": "Verification code sent"}
+    assert "access_token=" not in response.headers.get("set-cookie", "")
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "cookie@example.com", "password": "secure-password-123"},
+    )
+    assert login.status_code == 200
+    assert "access_token=" in login.headers["set-cookie"]
+    assert "httponly" in login.headers["set-cookie"].lower()
     assert client.get("/api/v1/auth/me").status_code == 200
 
 
@@ -181,7 +201,6 @@ def test_lead_and_course_are_scoped_to_workspace(client):
     assert lead_response.json()["institute_id"] == owner_institute
 
 
-
 def test_csv_export_neutralizes_spreadsheet_formulas(client):
     headers, _ = register(client, "csv-security@example.com")
     created = client.post(
@@ -205,7 +224,6 @@ def test_csv_export_neutralizes_spreadsheet_formulas(client):
     assert rows[1][1] == "'+malicious@example.com"
     assert rows[1][2] == "'@SUM(1,1)"
     assert rows[1][5] == "'\t=2+2"
-
 
 
 def test_readiness_endpoint_checks_database(client):
