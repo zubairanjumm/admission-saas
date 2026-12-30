@@ -1,3 +1,6 @@
+import csv
+import io
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -176,3 +179,29 @@ def test_lead_and_course_are_scoped_to_workspace(client):
     assert cross_workspace_course.status_code == 404
 
     assert lead_response.json()["institute_id"] == owner_institute
+
+
+
+def test_csv_export_neutralizes_spreadsheet_formulas(client):
+    headers, _ = register(client, "csv-security@example.com")
+    created = client.post(
+        "/api/v1/leads",
+        headers=headers,
+        json={
+            "full_name": " =1+1",
+            "email": "+malicious@example.com",
+            "phone": "@SUM(1,1)",
+            "source": "website",
+            "notes": "\t=2+2",
+        },
+    )
+    assert created.status_code == 201
+
+    exported = client.get("/api/v1/leads/export/csv", headers=headers)
+    assert exported.status_code == 200
+
+    rows = list(csv.reader(io.StringIO(exported.text)))
+    assert rows[1][0] == "' =1+1"
+    assert rows[1][1] == "'+malicious@example.com"
+    assert rows[1][2] == "'@SUM(1,1)"
+    assert rows[1][5] == "'\t=2+2"
