@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
     RESEND_API_KEY: str | None = None
     EMAIL_FROM: str | None = None
+    CRON_SECRET: str | None = None
     UPSTASH_REDIS_REST_URL: str | None = None
     UPSTASH_REDIS_REST_TOKEN: str | None = None
     CORS_ORIGINS: list[str] = [
