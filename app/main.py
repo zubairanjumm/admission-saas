@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -8,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.db.session import get_db
+from app.services.followup_reminders import send_scheduled_followup_reminders
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -89,3 +92,32 @@ def readiness_check(db: Session = Depends(get_db)):
             detail="Database unavailable",
         )
     return {"status": "ready", "database": "ok"}
+
+
+@app.get("/cron/followup-reminders", tags=["Scheduled Jobs"])
+def followup_reminder_cron(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Daily Vercel schedule: email due-soon and overdue follow-ups."""
+    cron_secret = settings.CRON_SECRET
+    authorization = request.headers.get("authorization", "")
+    if not cron_secret or not secrets.compare_digest(
+        authorization,
+        f"Bearer {cron_secret}",
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    if not settings.RESEND_API_KEY or not settings.EMAIL_FROM:
+        raise HTTPException(
+            status_code=503,
+            detail="Transactional email is not configured",
+        )
+
+    result = send_scheduled_followup_reminders(db)
+    if result["failed"]:
+        raise HTTPException(
+            status_code=502,
+            detail="Some follow-up reminder emails could not be delivered",
+        )
+    return result
