@@ -44,7 +44,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await register(form);
-      router.replace("/dashboard");
+      router.replace(`/verify-email?email=${encodeURIComponent(form.email)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create your account.");
     } finally {
@@ -93,7 +93,7 @@ export default function RegisterPage() {
           <div className="auth-form-heading">
             <div className="auth-step">YOUR WORKSPACE <span>01 / 01</span></div>
             <h2>Create your account</h2>
-            <p>Start organizing your admissions in minutes.</p>
+            <p>We’ll send a six-digit code to verify your email.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
