@@ -32,20 +32,30 @@ export default function LeadsPage() {
       const query = new URLSearchParams({ limit: "100" });
       if (search.trim()) query.set("search", search.trim());
       if (status) query.set("status", status);
-      const [nextLeads, nextCourses, nextMembers] = await Promise.all([
-        apiFetch<Lead[]>(`/leads?${query.toString()}`),
-        apiFetch<Course[]>("/courses?active_only=true"),
-        apiFetch<Member[]>("/institutes/current/members"),
-      ]);
+      const nextLeads = await apiFetch<Lead[]>(`/leads?${query.toString()}`);
       setLeads(nextLeads);
-      setCourses(nextCourses);
-      setMembers(nextMembers);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load leads.");
     } finally { setLoading(false); }
   }, [search, status]);
 
   useEffect(() => { void load(); }, [load, institute?.institute_id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      apiFetch<Course[]>("/courses?active_only=true"),
+      apiFetch<Member[]>("/institutes/current/members"),
+    ]).then(([nextCourses, nextMembers]) => {
+      if (!cancelled) {
+        setCourses(nextCourses);
+        setMembers(nextMembers);
+      }
+    }).catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : "Unable to load workspace options.");
+    });
+    return () => { cancelled = true; };
+  }, [institute?.institute_id]);
 
   async function createLead(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
