@@ -6,7 +6,8 @@ This repository uses two Vercel projects connected to one GitHub repository:
 - Backend project: FastAPI, Root Directory `.` (repository root).
 - Database: Neon PostgreSQL.
 - Optional shared rate limiting: Upstash Redis.
-- Optional transactional email: Resend.
+- Transactional email: Resend.
+- Scheduled follow-up reminders: Vercel daily Cron Job.
 
 Use Vercel Hobby for personal previews and controlled non-commercial testing only. Upgrade to a commercial plan before accepting payments or operating Classpath as a business. Check current provider terms and limits before launch.
 
@@ -41,7 +42,8 @@ Do not commit the connection string or paste it into chat.
 - `COOKIE_SAMESITE=lax`.
 - `CORS_ORIGINS`: JSON array containing the exact frontend origin, for example `["https://your-frontend.vercel.app"]`.
 - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: configure both to enable shared rate limiting across serverless instances.
-- Optional email: `RESEND_API_KEY` and `EMAIL_FROM`.
+- `RESEND_API_KEY` and `EMAIL_FROM`: required for assignment and scheduled reminder emails.
+- `CRON_SECRET`: a unique random secret (at least 32 characters) used only by the protected scheduled-reminder endpoint. Vercel sends it as a Bearer token.
 
 5. Deploy and verify `/health` and `/health/ready`. The readiness endpoint must return HTTP 200 only when the database is reachable.
 
@@ -64,9 +66,11 @@ Use a fresh test account and verify:
 3. Logout clears the session.
 4. A user cannot read or modify another workspace's leads, courses, follow-ups, or notifications.
 5. CSV import and export work, including formula-safe export.
-6. Email delivery works after Resend is configured.
-7. Rate limits are shared across backend instances after Upstash is configured.
-8. `/health/ready` reports database availability correctly.
+6. Assignment email delivery works after Resend is configured.
+7. The protected `/cron/followup-reminders` endpoint rejects requests without `CRON_SECRET`.
+8. The daily Vercel schedule sends one reminder within 24 hours of a follow-up's due time and one reminder if it becomes overdue; successful deliveries are recorded to prevent repeats. The schedule runs daily at 09:00 Pakistan time (04:00 UTC).
+9. Rate limits are shared across backend instances after Upstash is configured.
+10. `/health/ready` reports database availability correctly.
 
 Do not use real student records during initial testing.
 
