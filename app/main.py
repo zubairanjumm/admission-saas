@@ -1,9 +1,13 @@
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.db.session import get_db
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -61,3 +65,16 @@ async def root():
 @app.get("/health", tags=["Health"])
 async def health_check():
     return {"status": "ok"}
+
+
+@app.get("/health/ready", tags=["Health"])
+def readiness_check(db: Session = Depends(get_db)):
+    """Report ready only when the application can reach its database."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable",
+        )
+    return {"status": "ready", "database": "ok"}
