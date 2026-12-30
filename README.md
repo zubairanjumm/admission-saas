@@ -36,7 +36,8 @@ uv run uvicorn app.main:app --reload
 
 - API: http://127.0.0.1:8000
 - Interactive API docs: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
+- Liveness check: http://127.0.0.1:8000/health
+- Database readiness: http://127.0.0.1:8000/health/ready
 
 ## Authentication
 
@@ -156,9 +157,9 @@ npm run build
 
 The current frontend includes account registration/login, a workspace dashboard, leads, courses, follow-ups, analytics, team, notifications and basic workspace settings. Team members must already have accounts; email invitations are not implemented yet.
 
-Browser authentication now uses HttpOnly session cookies (not localStorage), CSRF validation for cookie-authenticated mutations, strict origin checks, and baseline security headers. The Cloudflare Pages Function provides the deployed same-origin API proxy. Production still requires a unique secret, HTTPS cookies, exact production origins, distributed rate limiting, verified email/password recovery, backups, monitoring, and a reviewed deployment configuration.
+Browser authentication now uses HttpOnly session cookies (not localStorage), CSRF validation for cookie-authenticated mutations, strict origin checks, and baseline security headers. The Next.js rewrite provides the deployed same-origin API proxy. Production still requires a unique secret, HTTPS cookies, exact production origins, configured shared rate limiting, verified email/password recovery, backups, monitoring, and a reviewed deployment configuration.
 
 
 ## Production readiness and integrations
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the prepared Render/Neon pilot deployment. See [docs/SECURITY.md](docs/SECURITY.md) for the security controls now in place and the remaining production launch gates. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the email and messaging integration sequence. See [docs/CUSTOMER-VALIDATION.md](docs/CUSTOMER-VALIDATION.md) for competitor research and the customer discovery plan.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel/Neon deployment setup. See [docs/SECURITY.md](docs/SECURITY.md) for the security controls now in place and the remaining production launch gates. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the email and messaging integration sequence. See [docs/CUSTOMER-VALIDATION.md](docs/CUSTOMER-VALIDATION.md) for competitor research and the customer discovery plan.
