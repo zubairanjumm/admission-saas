@@ -17,7 +17,7 @@ router = APIRouter()
 def _safe_csv_cell(value: object) -> str:
     """Prevent spreadsheet formula execution when exporting untrusted lead data."""
     text = "" if value is None else str(value)
-    first_non_whitespace = text.lstrip(" \\t\\r\\n")[:1]
+    first_non_whitespace = text.lstrip(" \t\r\n")[:1]
     if first_non_whitespace in {"=", "+", "-", "@"}:
         return f"'{text}"
     return text
