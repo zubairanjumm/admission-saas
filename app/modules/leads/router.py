@@ -13,6 +13,16 @@ from app.core.rate_limit import enforce_rate_limit
 
 router = APIRouter()
 
+
+def _safe_csv_cell(value: object) -> str:
+    """Prevent spreadsheet formula execution when exporting untrusted lead data."""
+    text = "" if value is None else str(value)
+    first_non_whitespace = text.lstrip(" \\t\\r\\n")[:1]
+    if first_non_whitespace in {"=", "+", "-", "@"}:
+        return f"'{text}"
+    return text
+
+
 def _validate_related(db: Session, institute_id, course_id, assigned_to_id):
     if course_id and db.scalar(select(Course.id).where(Course.id == course_id, Course.institute_id == institute_id)) is None:
         raise HTTPException(404, "Course not found in this workspace")
@@ -117,7 +127,16 @@ def export_leads_csv(membership: InstituteMembership = Depends(get_current_membe
     writer = csv.writer(output)
     writer.writerow(["full_name", "email", "phone", "source", "status", "notes"])
     for lead in leads:
-        writer.writerow([lead.full_name, lead.email or "", lead.phone or "", lead.source or "", lead.status, lead.notes or ""])
+        writer.writerow(
+            [
+                _safe_csv_cell(lead.full_name),
+                _safe_csv_cell(lead.email),
+                _safe_csv_cell(lead.phone),
+                _safe_csv_cell(lead.source),
+                _safe_csv_cell(lead.status),
+                _safe_csv_cell(lead.notes),
+            ]
+        )
     return Response(content=output.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=leads.csv"})
 
 @router.post("/import/csv", status_code=status.HTTP_200_OK)
