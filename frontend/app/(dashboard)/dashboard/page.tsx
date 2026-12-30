@@ -26,6 +26,9 @@ const sourceTones = [
   "bg-fuchsia-500", "bg-cyan-500",
 ];
 
+type DashboardCache = { summary: DashboardSummary | null; leads: Lead[]; followups: FollowUp[]; sources: LeadSource[] };
+let dashboardCache: DashboardCache = { summary: null, leads: [], followups: [], sources: [] };
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 }
@@ -76,12 +79,12 @@ function DashboardSkeleton() {
 }
 
 export default function DashboardPage() {
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [followups, setFollowups] = useState<FollowUp[]>([]);
-  const [sources, setSources] = useState<LeadSource[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [summary, setSummary] = useState<DashboardSummary | null>(() => dashboardCache.summary);
+  const [leads, setLeads] = useState<Lead[]>(() => dashboardCache.leads);
+  const [followups, setFollowups] = useState<FollowUp[]>(() => dashboardCache.followups);
+  const [sources, setSources] = useState<LeadSource[]>(() => dashboardCache.sources);
+  const [loading, setLoading] = useState(() => dashboardCache.summary === null);
+  const [refreshing, setRefreshing] = useState(() => dashboardCache.summary !== null);
   const [error, setError] = useState("");
 
   const load = useCallback(async (quiet = false) => {
@@ -94,6 +97,7 @@ export default function DashboardPage() {
         apiFetch<FollowUp[]>("/followups?completed=false&limit=5"),
         apiFetch<LeadSource[]>("/analytics/lead-sources"),
       ]);
+      dashboardCache = { summary: nextSummary, leads: nextLeads, followups: nextFollowups, sources: nextSources };
       setSummary(nextSummary);
       setLeads(nextLeads);
       setFollowups(nextFollowups);
