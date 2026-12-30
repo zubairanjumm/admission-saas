@@ -23,6 +23,7 @@ Backend:
 - COOKIE_SAMESITE=lax
 - DATABASE_URL: managed PostgreSQL connection string
 - CORS_ORIGINS: JSON array containing the exact deployed frontend origin, plus any explicitly trusted API clients
+- UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN: configure both to enable shared rate limits across serverless instances
 
 Frontend:
 - BACKEND_URL: backend origin, without a trailing slash
@@ -34,7 +35,7 @@ Never commit .env, .env.local, database credentials, API keys, or private tokens
 
 These are not represented as completed features and must be addressed before public customer data is accepted:
 
-1. Distributed rate limiting for login, registration, CSV import, and other expensive endpoints. Basic per-process limits now cover login (10/15 minutes), registration (5/hour), and CSV imports (10/hour, 1 MB each). These counters reset on restart and are not shared across instances; a shared Redis/database-backed limiter is still required before production.
+1. Configure the shared Upstash Redis rate limiter for login, registration, and CSV import before accepting public traffic. The code now supports atomic shared counters and fails closed if configured Redis is unavailable. Without both Upstash variables, only the per-process development fallback is used; those counters reset on restart and are not shared across serverless instances. Current limits: login (10/15 minutes), registration (5/hour), CSV imports (10/hour, 1 MB each).
 2. Password reset and verified-email flows, including one-time, hashed, expiring reset tokens.
 3. Session revocation / logout-all-devices. Access JWTs currently expire after 30 minutes but are not centrally revocable.
 4. Database backups, restore drills, retention policy, and point-in-time recovery.
