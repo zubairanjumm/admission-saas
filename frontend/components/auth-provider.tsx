@@ -12,6 +12,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (input: { full_name: string; email: string; password: string; institute_name: string }) => Promise<void>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
   logout: () => void;
   selectInstitute: (instituteId: string) => void;
   refresh: () => Promise<void>;
@@ -73,6 +74,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       institute: false,
       body: JSON.stringify(input),
     });
+  }, []);
+
+  const verifyEmail = useCallback(async (email: string, code: string) => {
+    await apiFetch<{ authenticated: boolean }>("/auth/verify-email", {
+      method: "POST", auth: false, institute: false,
+      body: JSON.stringify({ email, code }),
+    });
     await loadSession();
   }, [loadSession]);
 
@@ -97,8 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [institutes]);
 
   const value = useMemo(() => ({
-    user, institutes, institute, loading, login, register, logout, selectInstitute, refresh,
-  }), [user, institutes, institute, loading, login, register, logout, selectInstitute, refresh]);
+    user, institutes, institute, loading, login, register, verifyEmail, logout, selectInstitute, refresh,
+  }), [user, institutes, institute, loading, login, register, verifyEmail, logout, selectInstitute, refresh]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

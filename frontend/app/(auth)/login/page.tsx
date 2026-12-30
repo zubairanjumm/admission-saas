@@ -76,6 +76,7 @@ export default function LoginPage() {
             <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <LoaderCircle className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={18} /></>}</button>
           </form>
           <div className="auth-secure-note"><span><LockKeyhole size={13} /></span> Your workspace is private and secure.</div>
+          <p className="auth-switch"><Link href={`/verify-email?email=${encodeURIComponent(email)}`}>Need to verify your email?</Link></p>
           <p className="auth-switch">New here? <Link href="/register">Create an account <ArrowRight size={14} /></Link></p>
         </div>
         <div className="auth-mobile-foot">Your admissions, thoughtfully organized.</div>
